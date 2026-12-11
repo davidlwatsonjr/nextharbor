@@ -12,7 +12,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`key screens meet automated accessibility checks in system ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto('/');
-    await expect(page.getByRole('combobox', { name: 'Appearance' })).toHaveValue('system');
+    const settingsButton = page.getByRole('button', { name: 'Settings', exact: true });
+    await expect(page.getByRole('combobox', { name: 'Appearance' })).toHaveCount(0);
+    await settingsButton.click();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    await expect(settings.getByRole('combobox', { name: 'Appearance' })).toHaveValue('system');
+    await audit(page);
+    await page.keyboard.press('Escape');
+    await expect(settingsButton).toBeFocused();
     await expect(page.locator('html')).toHaveCSS('background-color',
       colorScheme === 'dark' ? 'rgb(17, 25, 39)' : 'rgb(247, 248, 252)');
     await expect(page.getByRole('button', { name: 'Capture', exact: true })).toHaveCSS('background-color',

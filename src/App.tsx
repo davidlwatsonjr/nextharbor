@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Anchor, Archive, CalendarDays, Check, ChevronRight, CircleCheck, Clock3, Download, Ellipsis,
-  Folder, Inbox, Layers3, ListChecks, Menu, Plus, RotateCcw, Settings2, Sparkles, Trash2, Upload, X, Zap,
+  Folder, Inbox, Layers3, ListChecks, Menu, Plus, RotateCcw, Settings, Settings2, Sparkles, Trash2, Upload, X, Zap,
 } from 'lucide-react';
 import { Editor } from './Editor';
 import {
@@ -54,6 +54,7 @@ export function App() {
   const heading = useRef<HTMLHeadingElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const mobileNavigation = useRef<HTMLDialogElement>(null);
+  const settingsDialog = useRef<HTMLDialogElement>(null);
   const editorTrigger = useRef<HTMLElement | null>(null);
   const captureInput = useRef<HTMLInputElement>(null);
 
@@ -205,25 +206,9 @@ export function App() {
           <button className="icon-button menu-button" aria-label="Open navigation" ref={menuButton} aria-controls="mobile-navigation" aria-expanded={menu} onClick={() => { mobileNavigation.current?.showModal(); setMenu(true); }}><Menu size={24}/></button>
           <div className="breadcrumb"><span>Workspace</span><ChevronRight size={13}/><strong>{labels[view]}</strong></div>
           <span className="local"><i/> Stored on this device</span>
-          <label className="theme-select"><span>Appearance</span>
-            <select defaultValue={document.documentElement.dataset.theme ?? 'system'} onChange={event => {
-              const theme = event.target.value;
-              const { dataset } = document.documentElement;
-              if (theme === 'system') delete dataset.theme;
-              else dataset.theme = theme;
-
-              try {
-                if (theme === 'system') localStorage.removeItem('nextharbor.theme');
-                else localStorage.setItem('nextharbor.theme', theme);
-              } catch {
-                // The current selection still applies for this session.
-              }
-            }}>
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </label>
+          <button className="icon-button settings-button" type="button" aria-label="Settings"
+            aria-haspopup="dialog" aria-controls="workspace-settings"
+            onClick={() => settingsDialog.current?.showModal()}><Settings size={21}/></button>
           <button className="primary capture-button" disabled={!ready} onClick={() => {
             if (view === 'inbox') captureInput.current?.focus();
             else {
@@ -382,6 +367,33 @@ export function App() {
           </footer>
         </div>
       </main>
+      <dialog className="settings-dialog" id="workspace-settings" ref={settingsDialog}
+        aria-labelledby="workspace-settings-title">
+        <header className="settings-dialog-header">
+          <h2 id="workspace-settings-title">Settings</h2>
+          <button className="icon-button" type="button" aria-label="Close settings"
+            onClick={() => settingsDialog.current?.close()}><X size={21}/></button>
+        </header>
+        <label className="theme-select"><span>Appearance</span>
+          <select defaultValue={document.documentElement.dataset.theme ?? 'system'} onChange={event => {
+            const theme = event.target.value;
+            const { dataset } = document.documentElement;
+            if (theme === 'system') delete dataset.theme;
+            else dataset.theme = theme;
+
+            try {
+              if (theme === 'system') localStorage.removeItem('nextharbor.theme');
+              else localStorage.setItem('nextharbor.theme', theme);
+            } catch {
+              // The current selection still applies for this session.
+            }
+          }}>
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </dialog>
       {editor && <Editor key={editor.id} item={editor} projects={projects.filter(item => item.list === 'projects' || item.id === editor.project)}
         error={error} onClose={closeEditor}
         onSave={(item, action) => apply(previous => putItem(previous, item, action), 'Item saved.')}
