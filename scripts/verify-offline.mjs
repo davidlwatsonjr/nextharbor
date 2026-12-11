@@ -7,7 +7,8 @@ const manifest = JSON.parse(await readFile('dist/manifest.webmanifest', 'utf8'))
 const worker = await readFile('dist/sw.js', 'utf8');
 const assets = JSON.parse(worker.match(/^const assets = (.+);$/m)?.[1] ?? 'null');
 assert.ok(Array.isArray(assets) && assets.includes('./index.html'));
-for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+const assetHtml = html.replace(/<link\b[^>]*\brel="canonical"[^>]*>/g, '');
+for (const match of assetHtml.matchAll(/(?:src|href)="([^"]+)"/g)) {
   assert.ok(assets.includes(match[1]), 'HTML asset missing from precache: ' + match[1]);
 }
 for (const icon of manifest.icons) {
