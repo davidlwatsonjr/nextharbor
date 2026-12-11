@@ -14,7 +14,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/');
     await expect(page.getByRole('combobox', { name: 'Appearance' })).toHaveValue('system');
     await expect(page.locator('html')).toHaveCSS('background-color',
-      colorScheme === 'dark' ? 'rgb(19, 27, 23)' : 'rgb(247, 248, 244)');
+      colorScheme === 'dark' ? 'rgb(17, 25, 39)' : 'rgb(247, 248, 252)');
+    await expect(page.getByRole('button', { name: 'Capture', exact: true })).toHaveCSS('background-color',
+      colorScheme === 'dark' ? 'rgb(176, 200, 243)' : 'rgb(0, 51, 160)');
     const quickCapture = page.getByRole('textbox', { name: 'Quick capture' });
     await expect(quickCapture).toBeVisible();
     await audit(page);
