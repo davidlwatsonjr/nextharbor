@@ -26,3 +26,25 @@ test('Chromium accepts the production app for installation and can reopen it off
     await context.setOffline(false);
   }
 });
+
+test('browser chrome matches the header across appearance settings', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const chromeColor = page.locator('meta[name="theme-color"]');
+  const header = page.locator('.topbar');
+  const appearance = page.getByRole('combobox', { name: 'Appearance' });
+
+  await expect(chromeColor).toHaveAttribute('content', '#162136');
+  await expect(header).toHaveCSS('background-color', 'rgb(22, 33, 54)');
+
+  await appearance.selectOption('light');
+  await expect(chromeColor).toHaveAttribute('content', '#fcfdff');
+  await expect(header).toHaveCSS('background-color', 'rgb(252, 253, 255)');
+  await page.reload();
+  await expect(chromeColor).toHaveAttribute('content', '#fcfdff');
+
+  await appearance.selectOption('system');
+  await expect(chromeColor).toHaveAttribute('content', '#162136');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(chromeColor).toHaveAttribute('content', '#fcfdff');
+});

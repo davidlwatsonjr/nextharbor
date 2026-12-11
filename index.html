@@ -4,15 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#162136" data-light="#fcfdff" data-dark="#162136">
     <script>
-      try {
-        const theme = localStorage.getItem('nextharbor.theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-      } catch {
-        // Use the system theme when storage is unavailable.
-      }
+      (() => {
+        const root = document.documentElement;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+        try {
+          const theme = localStorage.getItem('nextharbor.theme');
+          if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        } catch {
+          // Use the system theme when storage is unavailable.
+        }
+
+        function syncThemeColor() {
+          const theme = root.dataset.theme ?? (systemTheme.matches ? 'dark' : 'light');
+          themeColor.content = themeColor.dataset[theme];
+        }
+
+        syncThemeColor();
+        systemTheme.addEventListener('change', syncThemeColor);
+        new MutationObserver(syncThemeColor).observe(root, { attributeFilter: ['data-theme'] });
+      })();
     </script>
-    <meta name="theme-color" content="#0033a0">
     <meta name="description" content="An offline workspace for David Allen's Getting Things Done workflow.">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./icon-192.png">
