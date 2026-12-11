@@ -376,7 +376,10 @@ export function App() {
               }}>Replace workspace</button></div>}
             {status === 'Backup imported.' && <p>{status}</p>}
           </section>}
-          <footer className="page-footer">Built around the Getting Things Done workflow.</footer>
+          <footer className="page-footer">
+            <span>Built around the Getting Things Done workflow.</span>
+            <a href="https://davidlwatsonjr.com/" rel="noopener noreferrer">David Watson</a>
+          </footer>
         </div>
       </main>
       {editor && <Editor key={editor.id} item={editor} projects={projects.filter(item => item.list === 'projects' || item.id === editor.project)}
