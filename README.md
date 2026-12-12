@@ -18,6 +18,16 @@ The app stores a versioned workspace in IndexedDB. Changes are transactional. Th
 
 The next usability checkpoint is a mobile trial of those flows. Compare taps and time for capturing across views, entering several items, and completing then undoing an action. Consider a Focus filter only if the Next Actions list still feels crowded after the trial. Keep GTD categories and real calendar commitments intact.
 
+## Next on the roadmap
+
+Optional accounts and cross-device workspace sync come before the Focus experiment. Follow [Arcade’s cloud save pattern](https://github.com/davidlwatsonjr/arcade/blob/e948599723d3adf9bea1bdfd35a0e84f806b82b0/README.md#optional-cloud-saves) for guest use, Google sign-in, and automatic sync. Add Firebase email magic links as a second sign-in method. Ship both methods with sync so users can resume the same GTD workspace on another device.
+
+1. Validate both sign-in methods, account linking, and the callback on the GitHub Pages custom domain in mobile Chrome and the installed PWA.
+2. Keep IndexedDB and JSON backups. Prototype a separate NextHarbor Firebase project and a UID-scoped Cloud Run API backed by Firestore. Offer an explicit guest-workspace copy into an empty account, retry offline edits by revision, and preserve both versions of conflicting edits.
+3. Pilot a phone-to-desktop handoff with project links and Weekly Review progress intact. Test isolation, sign-out, offline retries, deletions, and concurrent edits before widening access.
+
+The [usability roadmap and project handoff](https://docs.google.com/document/d/1BbgreiahzPCQ_PKPNTUuvnlKO9f4bwd7zHZDYy-SskA) has the implementation order, open decisions, and release criteria.
+
 ## Install NextHarbor
 
 Open [NextHarbor](https://nextharbor.davidlwatsonjr.com/) while online.
@@ -64,4 +74,4 @@ The relative build paths support both `davidlwatsonjr.github.io/nextharbor/` and
 - `src/App.tsx` and `src/Editor.tsx` render the lists, review, and clarification flow.
 - `scripts/` generates and verifies the production precache.
 
-This is an independent implementation. The initial scope covers the core workflow. Horizons of Focus, the Natural Planning Model, calendar integration, and account-backed sync are outside this prototype.
+This is an independent implementation. The initial scope covers the core workflow. Horizons of Focus, the Natural Planning Model, and calendar integration are outside the initial scope.
