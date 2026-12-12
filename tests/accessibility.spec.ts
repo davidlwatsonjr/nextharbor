@@ -42,6 +42,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await navigation.getByRole('button', { name: 'Weekly Review' }).click();
     await expect(page.getByRole('heading', { name: 'Weekly Review', level: 1 })).toBeFocused();
     await audit(page);
+    await page.getByRole('button', { name: 'Capture', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Capture to Inbox' })).toBeVisible();
+    await audit(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Capture', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Data & backups' }).click();
     await expect(page.getByLabel('Choose backup')).toBeVisible();
     await audit(page);

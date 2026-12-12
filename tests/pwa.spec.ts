@@ -76,3 +76,107 @@ test('the mobile header stays visible and Capture returns focus to the inbox fie
   const field = await quickCapture.boundingBox();
   expect(field!.y).toBeGreaterThanOrEqual(header!.height);
 });
+
+
+test('capture keeps the current view and filters and accepts successive entries offline', async ({ page, context }) => {
+  await page.goto('/');
+  const navigation = page.getByRole('navigation', { name: 'Workspace' });
+  const inboxInput = page.getByRole('textbox', { name: 'Quick capture' });
+  await inboxInput.fill('Review the outline');
+  await inboxInput.press('Enter');
+  await page.getByRole('button', { name: 'Clarify Review the outline' }).click();
+  const editor = page.getByRole('dialog', { name: 'Clarify item' });
+  await editor.getByRole('radio', { name: /Next Actions/ }).check();
+  await editor.getByRole('textbox', { name: 'Context' }).fill('@computer');
+  await editor.getByRole('button', { name: 'File item' }).click();
+  await expect(editor).toBeHidden();
+  await navigation.getByRole('button', { name: /^Next Actions/ }).click();
+  await page.getByRole('combobox', { name: 'Context' }).selectOption('@computer');
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await context.setOffline(true);
+  const capture = page.getByRole('button', { name: 'Capture', exact: true });
+  await capture.click();
+  const dialog = page.getByRole('dialog', { name: 'Capture to Inbox' });
+  const input = dialog.getByRole('textbox', { name: 'Quick capture' });
+  await expect(input).toBeFocused();
+
+  for (const title of ['Draft agenda', 'Find notes', 'Send invite']) {
+    await input.fill(title);
+    await dialog.getByRole('button', { name: 'Add to inbox' }).click();
+    await expect(input).toHaveValue('');
+    await expect(input).toBeFocused();
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(capture).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Next Actions', level: 1 })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Context' })).toHaveValue('@computer');
+  await navigation.getByRole('button', { name: /^Inbox/ }).click();
+  await expect(page.getByRole('button', { name: 'Clarify Send invite' })).toBeVisible();
+});
+
+test('Process Inbox follows capture order, stops on validation, and can resume', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  const input = page.getByRole('textbox', { name: 'Quick capture' });
+  for (const title of ['Send report', 'Wait for agenda', 'Call the office']) {
+    await input.fill(title);
+    await input.press('Enter');
+    await expect(input).toHaveValue('');
+  }
+  const process = page.getByRole('button', { name: 'Process Inbox' });
+  const editor = page.getByRole('dialog', { name: 'Clarify item' });
+  const title = editor.getByRole('textbox', { name: 'Title' });
+  await process.click();
+  await expect(title).toHaveValue('Send report');
+  await expect(editor.getByText('3 items left in Inbox')).toBeVisible();
+  await editor.getByRole('radio', { name: /Next Actions/ }).check();
+  await editor.getByRole('textbox', { name: 'Context' }).fill('@computer');
+  await editor.getByRole('button', { name: 'File item' }).click();
+
+  await expect(title).toHaveValue('Wait for agenda');
+  await editor.getByRole('radio', { name: /Waiting For/ }).check();
+  await editor.getByRole('button', { name: 'File item' }).click();
+  await expect(title).toHaveValue('Wait for agenda');
+  await expect(editor.getByText('2 items left in Inbox')).toBeVisible();
+  await editor.getByRole('textbox', { name: 'Who are you waiting for?' }).fill('Taylor');
+  await editor.getByRole('button', { name: 'File item' }).click();
+
+  await expect(title).toHaveValue('Call the office');
+  await page.keyboard.press('Escape');
+  await expect(process).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Clarify Call the office' })).toBeVisible();
+  await process.click();
+  await expect(editor.getByText('1 item left in Inbox')).toBeVisible();
+  await editor.getByRole('button', { name: 'Done now' }).click();
+  await expect(editor).toBeHidden();
+  await expect(page.getByText('Your inbox is clear')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Clarify Call the office' })).toBeVisible();
+});
+
+
+test('a conflicting Inbox edit preserves the draft and does not advance the queue', async ({ page, context }) => {
+  await page.goto('/');
+  const input = page.getByRole('textbox', { name: 'Quick capture' });
+  await input.fill('Review a shared item');
+  await input.press('Enter');
+  await page.getByRole('button', { name: 'Process Inbox' }).click();
+  const editor = page.getByRole('dialog', { name: 'Clarify item' });
+  await editor.getByRole('radio', { name: /Next Actions/ }).check();
+  const title = editor.getByRole('textbox', { name: 'Title' });
+  await title.fill('Keep my draft');
+
+  const otherTab = await context.newPage();
+  await otherTab.goto('/');
+  await otherTab.getByRole('button', { name: 'Clarify Review a shared item' }).click();
+  const otherEditor = otherTab.getByRole('dialog', { name: 'Clarify item' });
+  await otherEditor.getByRole('radio', { name: /Reference/ }).check();
+  await otherEditor.getByRole('button', { name: 'File item' }).click();
+  await expect(otherEditor).toBeHidden();
+  await otherTab.close();
+
+  await editor.getByRole('button', { name: 'File item' }).click();
+  await expect(editor.getByRole('alert')).toContainText('This item changed elsewhere');
+  await expect(title).toHaveValue('Keep my draft');
+});

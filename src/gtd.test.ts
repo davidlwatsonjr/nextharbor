@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { archiveItem, blank, capture, finishReview, parseBackup, putItem, restoreItem, reviewSteps, stalled } from './gtd.ts';
+import { archiveItem, blank, capture, finishReview, parseBackup, putItem, restoreItem, requireCurrentItem, reviewSteps, stalled } from './gtd.ts';
 
 test('captures an item and clarifies it without creating a duplicate', () => {
   const item = capture('  Call school  ');
@@ -43,4 +43,25 @@ test('validates a backup before accepting it', () => {
   assert.throws(() => parseBackup({ ...workspace, items: [item, item] }), /duplicate/);
   assert.throws(() => parseBackup({ ...workspace, items: [{ ...item, project: 'missing' }] }), /missing project/);
   assert.throws(() => parseBackup({ ...workspace, items: [{ ...item, list: 'constructor' }] }), /invalid/);
+});
+
+
+test('rejects an editor snapshot if a later transaction changed the item', () => {
+  const item = capture('Write outline');
+  const saved = putItem(blank(), item);
+  assert.doesNotThrow(() => requireCurrentItem(saved, item));
+  assert.throws(() => requireCurrentItem(putItem(saved, { ...item, notes: 'New note' }), item), /changed elsewhere/);
+  assert.throws(() => requireCurrentItem(blank(), item), /changed elsewhere/);
+});
+
+
+test('undo restores the original list, project, and action details', () => {
+  const project = { ...capture('Publish the report'), list: 'projects' as const };
+  const action = {
+    ...capture('Draft the outline'), list: 'next' as const, project: project.id,
+    context: '@computer', minutes: 20, energy: 'Medium' as const, notes: 'Use the approved template.',
+  };
+  const saved = putItem(putItem(blank(), project), action);
+  const completed = archiveItem(saved, action.id, 'completed');
+  assert.deepEqual(restoreItem(completed, action.id).items[1], { ...action, previous: undefined });
 });

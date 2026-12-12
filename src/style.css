@@ -255,3 +255,11 @@ html:has(.settings-dialog[open]) { overflow: hidden; }
 @media (max-width: 400px) {
   .routes { grid-template-columns: minmax(0, 1fr); }
 }
+
+.capture-dialog { width: min(520px, calc(100% - 24px)); padding: clamp(16px, 4vw, 24px); }
+.capture-dialog .capture-panel { margin: 12px 0 0; }
+.capture-dialog > p { margin-top: 10px; }
+html:has(.capture-dialog[open]) { overflow: hidden; }
+.undo-notice span { overflow-wrap: anywhere; }
+.panel-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.panel-actions .secondary { white-space: nowrap; }

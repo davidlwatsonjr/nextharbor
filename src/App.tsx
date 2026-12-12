@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { Editor } from './Editor';
 import {
-  archiveItem, blank, capture, finishReview, lists, parseBackup, putItem, restoreItem, reviewSteps, stalled,
+  archiveItem, blank, capture, finishReview, lists, parseBackup, putItem, requireCurrentItem, restoreItem, reviewSteps, stalled,
   type Item, type List, type Workspace,
 } from './gtd';
 import { changes, load, update } from './storage';
@@ -43,7 +43,10 @@ export function App() {
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<View>('inbox');
   const [entry, setEntry] = useState('');
-  const [editor, setEditor] = useState<Item>();
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const [captureFeedback, setCaptureFeedback] = useState('');
+  const [undoItem, setUndoItem] = useState<Item>();
+  const [editor, setEditor] = useState<{ item: Item; existing: boolean; processing: boolean }>();
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [menu, setMenu] = useState(false);
@@ -56,6 +59,8 @@ export function App() {
   const mobileNavigation = useRef<HTMLDialogElement>(null);
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const editorTrigger = useRef<HTMLElement | null>(null);
+  const captureDialog = useRef<HTMLDialogElement>(null);
+  const capturePending = useRef(false);
   const captureInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -77,10 +82,10 @@ export function App() {
     menuButton.current?.focus();
   }
 
-  function openEditor(item: Item) {
+  function openEditor(item: Item, { existing = true, processing = false } = {}) {
     editorTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setError('');
-    setEditor(item);
+    setEditor({ item, existing, processing });
   }
 
   function closeEditor() {
@@ -121,23 +126,97 @@ export function App() {
   async function apply(change: (previous: Workspace) => Workspace, message: string) {
     setError('');
     try {
-      setWorkspace(await update(change));
+      const updated = await update(change);
+      setWorkspace(updated);
       setStatus(message);
-      return true;
+      return updated;
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Your change could not be saved.');
-      return false;
+      return undefined;
     }
+  }
+
+  async function complete(item: Item) {
+    const updated = await apply(previous => {
+      requireCurrentItem(previous, item);
+      return archiveItem(previous, item.id, 'completed');
+    }, 'Marked complete. Undo is available.');
+    if (updated) setUndoItem(updated.items.find(candidate => candidate.id === item.id));
+    return updated;
+  }
+
+  async function undoCompletion() {
+    if (!undoItem) return;
+    const updated = await apply(previous => {
+      requireCurrentItem(previous, undoItem);
+      return restoreItem(previous, undoItem.id);
+    }, 'Completion undone.');
+    setUndoItem(current => current === undoItem ? undefined : current);
+    if (updated) heading.current?.focus();
+  }
+
+  async function saveEditor(change: (previous: Workspace) => Workspace, message: string, completed = false) {
+    if (!editor) return;
+    const updated = await apply(previous => {
+      if (editor.existing) requireCurrentItem(previous, editor.item);
+      return change(previous);
+    }, message);
+    if (!updated) return;
+    if (completed) setUndoItem(updated.items.find(item => item.id === editor.item.id));
+
+    const next = editor.processing ? updated.items.find(item => item.list === 'inbox') : undefined;
+    if (next) setEditor({ ...editor, item: next });
+    else {
+      closeEditor();
+      if (editor.processing) setStatus('Inbox is clear.');
+    }
+  }
+
+  function openCapture() {
+    setError('');
+    setCaptureFeedback('');
+    if (view === 'inbox') {
+      captureInput.current?.focus();
+      return;
+    }
+
+    captureDialog.current?.showModal();
+    setCaptureOpen(true);
+    captureInput.current?.focus();
   }
 
   async function add(event: FormEvent) {
     event.preventDefault();
-    if (!entry.trim()) return;
+    if (!entry.trim() || capturePending.current) return;
     const value = entry;
-    if (await apply(previous => putItem(previous, capture(value)), 'Captured in Inbox.')) {
-      setEntry(current => current === value ? '' : current);
+    const form = event.currentTarget;
+    capturePending.current = true;
+    setCaptureFeedback('');
+    try {
+      if (await apply(previous => putItem(previous, capture(value)), 'Captured in Inbox.')) {
+        setEntry(current => current === value ? '' : current);
+        if (captureDialog.current?.open) setCaptureFeedback('Captured in Inbox.');
+        if (form.contains(document.activeElement)) captureInput.current?.focus();
+      }
+    } finally {
+      capturePending.current = false;
     }
   }
+
+  const captureForm = (
+    <form className="capture-panel" onSubmit={add}>
+      <label htmlFor="capture-input"><Plus size={18}/> Quick capture</label>
+      <div className="capture-fields">
+        <input id="capture-input" ref={captureInput} required maxLength={200} value={entry}
+          onChange={event => setEntry(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)) event.preventDefault();
+          }}
+          placeholder="What’s on your mind?" />
+        <button className="primary" type="submit">Add to inbox</button>
+      </div>
+    </form>
+  );
 
   const tally = (list: List) => workspace.items.filter(item => item.list === list).length;
   const projects = workspace.items.filter(item => item.list === 'projects' || item.previous === 'projects');
@@ -209,13 +288,7 @@ export function App() {
           <button className="icon-button settings-button" type="button" aria-label="Settings"
             aria-haspopup="dialog" aria-controls="workspace-settings"
             onClick={() => settingsDialog.current?.showModal()}><Settings size={21}/></button>
-          <button className="primary capture-button" disabled={!ready} onClick={() => {
-            if (view === 'inbox') captureInput.current?.focus();
-            else {
-              navigate('inbox');
-              requestAnimationFrame(() => captureInput.current?.focus());
-            }
-          }}><Plus size={18}/> Capture</button>
+          <button className="primary capture-button" disabled={!ready} onClick={openCapture}><Plus size={18}/> Capture</button>
         </header>
 
         <div className="content">
@@ -223,20 +296,22 @@ export function App() {
             <div><p className="eyebrow"><ActiveIcon size={15}/> {groups.find(group => group.views.includes(view))?.title ?? 'Workspace'}</p>
               <h1 id="main-heading" ref={heading} tabIndex={-1}>{labels[view]}</h1><p>{descriptions[view]}</p></div>
             {ready && !['inbox', 'review', 'settings', 'trash', 'completed'].includes(view) &&
-              <button className="primary" onClick={() => openEditor({ ...capture(''), list: view as List })}><Plus size={18}/> Add {view === 'projects' ? 'project' : 'item'}</button>}
+              <button className="primary" onClick={() => openEditor({ ...capture(''), list: view as List }, { existing: false })}><Plus size={18}/> Add {view === 'projects' ? 'project' : 'item'}</button>}
           </header>
 
-          {error && !editor && <div className="notice error" role="alert">{error}<button type="button" className="icon-button" onClick={() => setError('')} aria-label="Dismiss error"><X size={16}/></button></div>}
+          {error && !editor && !captureOpen && <div className="notice error" role="alert">{error}<button type="button" className="icon-button" onClick={() => setError('')} aria-label="Dismiss error"><X size={16}/></button></div>}
           <div className="sr-only" role="status">{status}</div>
           {!ready && <p>{error ? 'Workspace unavailable.' : 'Opening your workspace…'}</p>}
 
-          {ready && view === 'inbox' && <form className="capture-panel" onSubmit={add}>
-            <label htmlFor="capture-input"><Plus size={18}/> Quick capture</label>
-            <div className="capture-fields">
-              <input id="capture-input" ref={captureInput} required maxLength={200} value={entry} onChange={event => setEntry(event.target.value)} placeholder="What’s on your mind?" />
-              <button className="primary" type="submit">Add to inbox</button>
-            </div>
-          </form>}
+          {undoItem && <div className="notice undo-notice">
+            <span>Completed {undoItem.title}</span>
+            <button type="button" className="secondary" onClick={undoCompletion}>Undo</button>
+            <button type="button" className="icon-button" aria-label="Dismiss undo" onClick={() => {
+              setUndoItem(undefined);
+              heading.current?.focus();
+            }}><X size={17}/></button>
+          </div>}
+          {ready && view === 'inbox' && captureForm}
 
           {ready && view === 'next' && <div className="filters">
             <label>Context<select value={context} onChange={event => setContext(event.target.value)}><option value="">All contexts</option>
@@ -250,7 +325,12 @@ export function App() {
           {ready && view !== 'review' && view !== 'settings' && <div className={view === 'inbox' ? 'board' : ''}>
             <section className="panel" aria-label={labels[view]}>
               <div className="panel-header"><h2>{view === 'inbox' ? 'Unprocessed items' : labels[view]}</h2>
-                <span className="count" role={view === 'next' ? 'status' : undefined}>{visible.length} {visible.length === 1 ? 'item' : 'items'}</span></div>
+                <div className="panel-actions">
+                  <span className="count" role={view === 'next' ? 'status' : undefined}>{visible.length} {visible.length === 1 ? 'item' : 'items'}</span>
+                  {view === 'inbox' && visible.length > 0 && <button type="button" className="secondary"
+                    onClick={() => openEditor(visible[0], { processing: true })}>Process Inbox</button>}
+                </div>
+              </div>
               {visible.length === 0 ? <div className="empty">
                 <span className="empty-icon"><ActiveIcon size={29}/></span>
                 <h3>{view === 'inbox' ? 'Your inbox is clear' : 'No items to show'}</h3>
@@ -265,16 +345,16 @@ export function App() {
                     {canFinish && <button className="check-button" aria-label={'Complete ' + item.title}
                       onClick={async event => {
                         const trigger = event.currentTarget;
-                        recoverRowFocus(trigger, await apply(previous => archiveItem(previous, item.id, 'completed'), 'Marked complete.'));
+                        recoverRowFocus(trigger, Boolean(await complete(item)));
                       }}><Check size={15}/></button>}
                     <div className="item-body">
                       {archived ? <strong>{item.title}</strong> : <button className="item-title" onClick={() => openEditor(item)}>{item.title}</button>}
-                      {item.notes && <p>{item.notes}</p>}
+                      {item.notes && view !== 'inbox' && view !== 'next' && <p>{item.notes}</p>}
                       <div className="item-meta">
-                        {project && <span><Folder size={13}/>{project.title}</span>}
+                        {project && (view !== 'next' || (!item.context && !item.minutes && !item.energy)) && <span><Folder size={13}/>{project.title}</span>}
                         {view === 'next' && item.context && <span>{item.context}</span>}
-                        {view === 'next' && item.minutes > 0 && <span>{item.minutes} min</span>}
-                        {view === 'next' && item.energy && <span>{item.energy} energy</span>}
+                        {view === 'next' && !item.context && item.minutes > 0 && <span>{item.minutes} min</span>}
+                        {view === 'next' && !item.context && !item.minutes && item.energy && <span>{item.energy} energy</span>}
                         {view === 'waiting' && <span>{item.person}</span>}
                         {view === 'calendar' && <span>{localDate(item.date)}</span>}
                         {view === 'projects' && (stalledIds.has(item.id) ? <span className="attention">Needs a next action</span> :
@@ -284,7 +364,7 @@ export function App() {
                     </div>
                     {archived ? <button className="secondary" aria-label={'Restore ' + item.title} onClick={async event => {
                       const trigger = event.currentTarget;
-                      recoverRowFocus(trigger, await apply(previous => restoreItem(previous, item.id), 'Item restored.'));
+                      recoverRowFocus(trigger, Boolean(await apply(previous => restoreItem(previous, item.id), 'Item restored.')));
                     }}>
                       <RotateCcw size={15}/> Restore</button> : <button className={view === 'inbox' ? 'secondary' : 'icon-button'}
                       aria-label={(view === 'inbox' ? 'Clarify ' : 'Edit ') + item.title} onClick={() => openEditor(item)}>
@@ -357,7 +437,10 @@ export function App() {
             {pendingBackup && <div className="notice"><p>Replace this workspace with the backup containing {pendingBackup.items.length} items?</p>
               <button className="secondary" onClick={() => setPendingBackup(undefined)}>Cancel</button>
               <button className="primary" onClick={async () => {
-                if (await apply(() => pendingBackup, 'Backup imported.')) setPendingBackup(undefined);
+                if (await apply(() => pendingBackup, 'Backup imported.')) {
+                  setPendingBackup(undefined);
+                  setUndoItem(undefined);
+                }
               }}>Replace workspace</button></div>}
             {status === 'Backup imported.' && <p>{status}</p>}
           </section>}
@@ -394,11 +477,25 @@ export function App() {
           </select>
         </label>
       </dialog>
-      {editor && <Editor key={editor.id} item={editor} projects={projects.filter(item => item.list === 'projects' || item.id === editor.project)}
+      {view !== 'inbox' && <dialog className="capture-dialog" ref={captureDialog} aria-labelledby="capture-title"
+        onClose={() => { setCaptureOpen(false); setError(''); }}>
+        <header className="editor-head">
+          <h2 id="capture-title">Capture to Inbox</h2>
+          <button type="button" className="icon-button" aria-label="Close capture"
+            onClick={() => captureDialog.current?.close()}><X size={21}/></button>
+        </header>
+        {captureForm}
+        {captureFeedback && <p role="status">{captureFeedback}</p>}
+        {error && captureOpen && <p className="notice error" role="alert">{error}</p>}
+      </dialog>}
+      {editor && <Editor key={editor.item.id} item={editor.item}
+        projects={projects.filter(item => item.list === 'projects' || item.id === editor.item.project)}
+        remaining={editor.processing ? tally('inbox') : undefined}
         error={error} onClose={closeEditor}
-        onSave={(item, action) => apply(previous => putItem(previous, item, action), 'Item saved.')}
-        onArchive={workspace.items.some(item => item.id === editor.id) ? (destination, edits) =>
-          apply(previous => archiveItem(edits ? putItem(previous, edits) : previous, editor.id, destination), destination === 'trash' ? 'Moved to Trash.' : 'Marked complete.') : undefined}/>}
+        onSave={(item, action) => saveEditor(previous => putItem(previous, item, action), 'Item saved.')}
+        onArchive={editor.existing ? (destination, edits) =>
+          saveEditor(previous => archiveItem(edits ? putItem(previous, edits) : previous, editor.item.id, destination),
+            destination === 'trash' ? 'Moved to Trash.' : 'Marked complete. Undo is available.', destination === 'completed') : undefined}/>}
     </div>
   );
 }

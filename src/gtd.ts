@@ -53,6 +53,14 @@ export function capture(title: string): Item {
   };
 }
 
+export function requireCurrentItem(workspace: Workspace, expected: Item): void {
+  const current = workspace.items.find(item => item.id === expected.id);
+  const fields = Object.keys(expected) as (keyof Item)[];
+  if (!current || fields.some(field => current[field] !== expected[field])) {
+    throw new Error('This item changed elsewhere. Reopen it to see the latest version.');
+  }
+}
+
 export function putItem(workspace: Workspace, item: Item, actionTitle = ''): Workspace {
   const normalized = { ...item, title: item.title.trim(), context: item.context.trim(), person: item.person.trim() };
   const existing = workspace.items.find(({ id }) => id === normalized.id);

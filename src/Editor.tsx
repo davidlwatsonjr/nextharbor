@@ -11,13 +11,14 @@ const routes = [
   { list: 'reference', hint: 'Information worth keeping' },
 ] as const;
 
-export function Editor({ item, projects, error, onClose, onSave, onArchive }: {
+export function Editor({ item, projects, remaining, error, onClose, onSave, onArchive }: {
   item: Item;
   projects: Item[];
+  remaining?: number;
   error: string;
   onClose: () => void;
-  onSave: (item: Item, action: string) => Promise<boolean>;
-  onArchive?: (destination: 'completed' | 'trash', edits?: Item) => Promise<boolean>;
+  onSave: (item: Item, action: string) => Promise<void>;
+  onArchive?: (destination: 'completed' | 'trash', edits?: Item) => Promise<void>;
 }) {
   const [draft, setDraft] = useState(item);
   const [action, setAction] = useState('');
@@ -38,10 +39,10 @@ export function Editor({ item, projects, error, onClose, onSave, onArchive }: {
     setDraft(current => ({ ...current, [field]: value }));
   }
 
-  async function run(save: () => Promise<boolean>) {
+  async function run(save: () => Promise<void>) {
     setSaving(true);
     try {
-      if (await save()) onClose();
+      await save();
     } finally {
       setSaving(false);
     }
@@ -62,6 +63,7 @@ export function Editor({ item, projects, error, onClose, onSave, onArchive }: {
           </div>
           <button className="icon-button" type="button" aria-label="Close editor" onClick={onClose} disabled={saving}><X size={21}/></button>
         </header>
+        {remaining !== undefined && <p className="helper">{remaining} {remaining === 1 ? 'item' : 'items'} left in Inbox</p>}
         {clarification && <>
           <p className="helper">Is it actionable? If you can finish it in two minutes, do it now. Otherwise decide where it belongs.</p>
           <fieldset className="routes"><legend>Where does it belong?</legend>

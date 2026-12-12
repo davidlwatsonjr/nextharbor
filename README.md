@@ -10,6 +10,14 @@ A browser-local workspace built around David Allen’s Getting Things Done metho
 
 The app stores a versioned workspace in IndexedDB. Changes are transactional. There are no accounts, servers, external assets, or synchronization between devices in this version. Export and import JSON under **Data & backups**. Imports replace the workspace after confirmation. Moving to another domain, port, or browser gives you a separate workspace. Offline use on a hosted origin starts after a successful first load and service-worker activation.
 
+## Everyday workflow
+
+- Use **Capture** on any view to add to Inbox. From another list, the composer keeps that list and its filters in place and stays open for another entry.
+- Open Inbox or Next Actions items to edit their notes and other details. Use **Undo** for the most recent completion. It remains available until dismissed or replaced, and the Completed list also supports recovery.
+- Choose **Process Inbox** to clarify items in capture order. File, complete, or discard each item to advance. Close the editor to pause and reopen the flow when ready.
+
+The next usability checkpoint is a mobile trial of those flows. Compare taps and time for capturing across views, entering several items, and completing then undoing an action. Consider a Focus filter only if the Next Actions list still feels crowded after the trial. Keep GTD categories and real calendar commitments intact.
+
 ## Install NextHarbor
 
 Open [NextHarbor](https://nextharbor.davidlwatsonjr.com/) while online.
