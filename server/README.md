@@ -1,0 +1,27 @@
+# NextHarbor workspace API
+
+The server implements an authenticated workspace endpoint. The production PWA is still local-only. The browser sign-in UI, account-local storage and reconciliation are remaining work.
+
+## Local verification
+
+Run `npm ci --prefix server` and `npm test --prefix server` from the repo root with Node 22 or newer. Build a container with `docker build -f server/Dockerfile .`. The test uses an in-memory store and injected token verifier. Cloud Run and real Firebase tokens require the dedicated project.
+
+## Cloud setup
+
+- Confirm a dedicated NextHarbor Firebase/Google Cloud project, billing, region, Firestore Native database and Artifact Registry Docker repository. Keep all identities and resources separate from Arcade.
+- Register a Firebase web app, authorize the NextHarbor domain, enable Google and plan passwordless email-link enablement and quota. The browser integration will use this web app configuration.
+- Configure GitHub Workload Identity Federation restricted to this repository and main. Give the deploy identity registry write and Cloud Run deployment access plus permission to act as the dedicated runtime service account. Give the runtime identity Firestore data access and Firebase user lookup for revoked-token checks. Keep browser access to Firestore denied.
+- Set GitHub Actions variables `NEXTHARBOR_PROJECT_ID`, `NEXTHARBOR_REGION`, `NEXTHARBOR_ARTIFACT_REPOSITORY`, `NEXTHARBOR_WORKLOAD_IDENTITY_PROVIDER`, `NEXTHARBOR_DEPLOY_SERVICE_ACCOUNT` and `NEXTHARBOR_RUNTIME_SERVICE_ACCOUNT`. Set `NEXTHARBOR_API_DEPLOY=true` when ready to run the NextHarbor API workflow manually. Its HTTP ingress accepts browser requests. Each data operation independently verifies the Firebase ID token.
+- Consider a Firestore single-field index exemption for `nextharborWorkspaces.workspaceJson`. The API retrieves documents by identity and never queries that field.
+
+## Sync contract
+
+`GET /v1/workspace` returns `{ revision, workspace }`. Revision zero represents an empty account. `PUT /v1/workspace` accepts that same shape and writes only against the current revision. A stale write returns HTTP 409 and the current server copy. Identical retries return success. A write is limited to 768 KiB and uses the existing version-1 backup format. The server derives ownership from the verified token. It applies whole-workspace concurrency checks so linked changes and deletions are atomic. The client must reconcile independent changes against its last synced copy or retain both copies for the user, then retry against the new revision. Keep oversized or unresolved local work exportable.
+
+## Pilot checklist
+
+- [ ] On a phone, confirm guest use and offline capture. Sign in and explicitly copy a guest workspace into a new account.
+- [ ] On a clean desktop profile, open the same workspace. Verify project links, completed and trashed items, and Weekly Review.
+- [ ] Open a magic link on a different device and confirm the original email. Verify linked Google and email sign-in open the same workspace. Try expired links and installed Android PWA callbacks.
+- [ ] Capture offline and reconnect. Confirm the item syncs once. Edit the same item on both devices, then test a deletion against a stale edit. Retain both versions on conflict.
+- [ ] Sign out with pending edits and switch accounts. Check guest isolation and verify the API rejects a token issued for Arcade.

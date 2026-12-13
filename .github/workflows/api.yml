@@ -1,0 +1,57 @@
+name: NextHarbor API
+
+on:
+  pull_request:
+    paths: ['server/**', 'src/gtd.ts', '.dockerignore', '.github/workflows/api.yml']
+  push:
+    branches: [main]
+    paths: ['server/**', 'src/gtd.ts', '.dockerignore', '.github/workflows/api.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test --prefix server
+      - run: docker build -f server/Dockerfile -t nextharbor-api:check .
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.NEXTHARBOR_API_DEPLOY == 'true'
+    needs: test
+    runs-on: ubuntu-latest
+    concurrency: nextharbor-api
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.NEXTHARBOR_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.NEXTHARBOR_DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Build and deploy API
+        env:
+          PROJECT: ${{ vars.NEXTHARBOR_PROJECT_ID }}
+          REGION: ${{ vars.NEXTHARBOR_REGION }}
+          REGISTRY: ${{ vars.NEXTHARBOR_ARTIFACT_REPOSITORY }}
+          RUNTIME: ${{ vars.NEXTHARBOR_RUNTIME_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          : "${PROJECT:?}" "${REGION:?}" "${REGISTRY:?}" "${RUNTIME:?}"
+          host="$REGION-docker.pkg.dev"
+          image="$host/$PROJECT/$REGISTRY/nextharbor-api:$GITHUB_SHA"
+          gcloud auth configure-docker "$host" --quiet
+          docker build -f server/Dockerfile -t "$image" .
+          docker push "$image"
+          gcloud run deploy nextharbor-api --project "$PROJECT" --region "$REGION" \
+            --image "$image" --service-account "$RUNTIME" --min-instances 0 \
+            --set-env-vars "FIREBASE_PROJECT_ID=$PROJECT,WEB_ORIGIN=https://nextharbor.davidlwatsonjr.com" \
+            --allow-unauthenticated --quiet

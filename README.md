@@ -77,7 +77,9 @@ The relative build paths support both `davidlwatsonjr.github.io/nextharbor/` and
 - `src/gtd.ts` owns the workspace model, rules, and backup format.
 - `src/storage.ts` owns IndexedDB persistence. It provides the boundary for a future account-backed store.
 - `src/App.tsx` and `src/Editor.tsx` render the lists, review, and clarification flow.
-- `server/` is the planned location for the API source.
+- `server/` contains the initial workspace API.
 - `scripts/` generates and verifies the production precache.
 
 This is an independent implementation. The initial scope covers the core workflow. Horizons of Focus, the Natural Planning Model, and calendar integration are outside the initial scope.
+
+The initial workspace API is in [server/](server/README.md), with the local test, cloud setup, and two-device pilot checklist. Authentication and sync are pending in the PWA.
