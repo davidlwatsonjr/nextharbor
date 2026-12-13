@@ -26,7 +26,9 @@ Optional accounts and cross-device workspace sync come before the Focus experime
 2. Keep IndexedDB and JSON backups. Use NextHarbor’s dedicated Firebase project and a UID-scoped Cloud Run API backed by Firestore. Offer an explicit guest-workspace copy into an empty account, retry offline edits by revision, and preserve both versions of conflicting edits.
 3. Pilot a phone-to-desktop handoff with project links and Weekly Review progress intact. Test isolation, sign-out, offline retries, deletions, and concurrent edits before widening access.
 
-**Backend independence is required.** NextHarbor owns its backend repository, Firebase/Google Cloud project and user pool, API, database and backups, IAM and service accounts, secrets, registry, and deployment workflows and credentials. It must build, deploy, run, and recover independently of Arcade. Verify that Arcade tokens and cross-project service identities have no access. A common billing account is acceptable for invoicing. Track usage under the NextHarbor project and defer portfolio SSO unless a cost comparison shows substantial immediate savings or a later product case supports it.
+**API code will live in `server/` in this repository.** Client and API contract changes can be tested together. Use a dedicated GitHub Actions workflow for the API build, tests, and Cloud Run deployment. The frontend continues to deploy to GitHub Pages.
+
+**Backend independence is required.** NextHarbor owns its Firebase/Google Cloud project and user pool, API, database and backups, IAM and service accounts, secrets, registry, and deployment workflows and credentials. It must build, deploy, run, and recover independently of Arcade. Verify that Arcade tokens and cross-project service identities have no access. A common billing account is acceptable for invoicing. Track usage under the NextHarbor project and defer portfolio SSO unless a cost comparison shows substantial immediate savings or a later product case supports it.
 
 The [usability roadmap and project handoff](https://docs.google.com/document/d/1BbgreiahzPCQ_PKPNTUuvnlKO9f4bwd7zHZDYy-SskA) has the implementation order, open decisions, and release criteria.
 
@@ -74,6 +76,7 @@ The relative build paths support both `davidlwatsonjr.github.io/nextharbor/` and
 - `src/gtd.ts` owns the workspace model, rules, and backup format.
 - `src/storage.ts` owns IndexedDB persistence. It provides the boundary for a future account-backed store.
 - `src/App.tsx` and `src/Editor.tsx` render the lists, review, and clarification flow.
+- `server/` is the planned location for the API source.
 - `scripts/` generates and verifies the production precache.
 
 This is an independent implementation. The initial scope covers the core workflow. Horizons of Focus, the Natural Planning Model, and calendar integration are outside the initial scope.
