@@ -22,9 +22,10 @@ The next usability checkpoint is a mobile trial of those flows. Compare taps and
 
 Optional accounts and cross-device workspace sync come before the Focus experiment. Follow [Arcade’s cloud save pattern](https://github.com/davidlwatsonjr/arcade/blob/e948599723d3adf9bea1bdfd35a0e84f806b82b0/README.md#optional-cloud-saves) for guest use, Google sign-in, and automatic sync. Add Firebase email magic links as a second sign-in method. Ship both methods with sync so users can resume the same GTD workspace on another device.
 
-1. Validate both sign-in methods, account linking, and the callback on the GitHub Pages custom domain in mobile Chrome and the installed PWA.
-2. Keep IndexedDB and JSON backups. Use NextHarbor’s dedicated Firebase project and a UID-scoped Cloud Run API backed by Firestore. Offer an explicit guest-workspace copy into an empty account, retry offline edits by revision, and preserve both versions of conflicting edits.
-3. Pilot a phone-to-desktop handoff with project links and Weekly Review progress intact. Test isolation, sign-out, offline retries, deletions, and concurrent edits before widening access.
+1. **Set up independent infrastructure and validate sign-in.** Confirm cost and quotas, then validate Google sign-in, email magic links, account linking, and the callback in mobile Chrome and the installed PWA.
+2. **Sync the complete GTD workspace.** Preserve IndexedDB and JSON backups. Use the dedicated API and Firestore for optional guest import, offline retries, and conflict recovery.
+3. **Pilot cross-device handoff.** Test phone-to-desktop continuity, project links, review progress, offline edits, deletions, and account isolation before enabling sign-in and sync more broadly.
+4. **Evaluate the Focus experiment.** Build a small pin and filter only if the mobile usability trial shows Next Actions still feels crowded.
 
 **API code will live in `server/` in this repository.** Client and API contract changes can be tested together. Use a dedicated GitHub Actions workflow for the API build, tests, and Cloud Run deployment. The frontend continues to deploy to GitHub Pages.
 
