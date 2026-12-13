@@ -23,8 +23,10 @@ The next usability checkpoint is a mobile trial of those flows. Compare taps and
 Optional accounts and cross-device workspace sync come before the Focus experiment. Follow [Arcade’s cloud save pattern](https://github.com/davidlwatsonjr/arcade/blob/e948599723d3adf9bea1bdfd35a0e84f806b82b0/README.md#optional-cloud-saves) for guest use, Google sign-in, and automatic sync. Add Firebase email magic links as a second sign-in method. Ship both methods with sync so users can resume the same GTD workspace on another device.
 
 1. Validate both sign-in methods, account linking, and the callback on the GitHub Pages custom domain in mobile Chrome and the installed PWA.
-2. Keep IndexedDB and JSON backups. Prototype a separate NextHarbor Firebase project and a UID-scoped Cloud Run API backed by Firestore. Offer an explicit guest-workspace copy into an empty account, retry offline edits by revision, and preserve both versions of conflicting edits.
+2. Keep IndexedDB and JSON backups. Use NextHarbor’s dedicated Firebase project and a UID-scoped Cloud Run API backed by Firestore. Offer an explicit guest-workspace copy into an empty account, retry offline edits by revision, and preserve both versions of conflicting edits.
 3. Pilot a phone-to-desktop handoff with project links and Weekly Review progress intact. Test isolation, sign-out, offline retries, deletions, and concurrent edits before widening access.
+
+**Backend independence is required.** NextHarbor owns its backend repository, Firebase/Google Cloud project and user pool, API, database and backups, IAM and service accounts, secrets, registry, and deployment workflows and credentials. It must build, deploy, run, and recover independently of Arcade. Verify that Arcade tokens and cross-project service identities have no access. A common billing account is acceptable for invoicing. Track usage under the NextHarbor project and defer portfolio SSO unless a cost comparison shows substantial immediate savings or a later product case supports it.
 
 The [usability roadmap and project handoff](https://docs.google.com/document/d/1BbgreiahzPCQ_PKPNTUuvnlKO9f4bwd7zHZDYy-SskA) has the implementation order, open decisions, and release criteria.
 
