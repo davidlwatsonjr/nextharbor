@@ -263,3 +263,39 @@ html:has(.capture-dialog[open]) { overflow: hidden; }
 .undo-notice span { overflow-wrap: anywhere; }
 .panel-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .panel-actions .secondary { white-space: nowrap; }
+
+.account-panel, .account-form, .account-landing {
+  display: grid;
+  gap: .75rem;
+}
+.account-panel {
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid currentColor;
+}
+.account-panel h3, .account-panel p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.account-form label {
+  display: grid;
+  gap: .3rem;
+}
+.account-form input {
+  width: 100%;
+  min-width: 0;
+}
+.account-landing {
+  width: min(32rem, calc(100% - 2rem));
+  margin: 3rem auto;
+}
+
+.account-panel button, .account-landing button {
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--selected);
+  color: var(--accent-ink);
+  white-space: normal;
+}

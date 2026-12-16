@@ -16,6 +16,7 @@
     "test:pwa": "playwright test tests/pwa.spec.ts"
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

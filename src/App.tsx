@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Anchor, Archive, CalendarDays, Check, ChevronRight, CircleCheck, Clock3, Download, Ellipsis,
   Folder, Inbox, Layers3, ListChecks, Menu, Plus, RotateCcw, Settings, Settings2, Sparkles, Trash2, Upload, X, Zap,
@@ -8,7 +8,7 @@ import {
   archiveItem, blank, capture, finishReview, lists, parseBackup, putItem, requireCurrentItem, restoreItem, reviewSteps, stalled,
   type Item, type List, type Workspace,
 } from './gtd';
-import { changes, load, update } from './storage';
+import { changes, load, localChanges, update } from './storage';
 
 type View = List | 'review' | 'settings';
 const labels = { ...lists, review: 'Weekly Review', settings: 'Data & backups' };
@@ -38,7 +38,7 @@ const localDate = (date: string) => new Date(date + 'T00:00:00').toLocaleDateStr
   weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
 });
 
-export function App() {
+export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactNode }) {
   const [workspace, setWorkspace] = useState(blank);
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<View>('inbox');
@@ -66,16 +66,23 @@ export function App() {
   useEffect(() => {
     async function refresh() {
       try {
-        setWorkspace(await load());
+        setWorkspace(await load(uid));
         setReady(true);
       } catch {
         setError('This browser could not open local storage. Check your browser settings and reload.');
       }
     }
     void refresh();
-    changes.addEventListener('message', refresh);
-    return () => changes.removeEventListener('message', refresh);
-  }, []);
+    function onChange(event: MessageEvent) {
+      if (event.data === (uid ?? null) || (!uid && event.data === 'updated')) void refresh();
+    }
+    changes.addEventListener('message', onChange);
+    localChanges.addEventListener('message', onChange as EventListener);
+    return () => {
+      changes.removeEventListener('message', onChange);
+      localChanges.removeEventListener('message', onChange as EventListener);
+    };
+  }, [uid]);
 
   function closeMenu() {
     mobileNavigation.current?.close();
@@ -126,7 +133,7 @@ export function App() {
   async function apply(change: (previous: Workspace) => Workspace, message: string) {
     setError('');
     try {
-      const updated = await update(change);
+      const updated = await update(change, uid);
       setWorkspace(updated);
       setStatus(message);
       return updated;
@@ -476,6 +483,7 @@ export function App() {
             <option value="dark">Dark</option>
           </select>
         </label>
+        {accountPanel}
       </dialog>
       {view !== 'inbox' && <dialog className="capture-dialog" ref={captureDialog} aria-labelledby="capture-title"
         onClose={() => { setCaptureOpen(false); setError(''); }}>
