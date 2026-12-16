@@ -6,6 +6,7 @@ import {
 } from 'firebase/auth';
 import { App } from './App';
 import { syncWorkspace } from './cloud';
+import { localChanges } from './storage';
 
 const config = {
   apiKey: 'AIzaSyAu-nA9ma9MpiXriwGr_LGwSZuyiPcx0q8',
@@ -115,6 +116,7 @@ function SyncPanel({ user }: { user: User }) {
   useEffect(() => {
     const controller = new AbortController();
     let running = false;
+    let pendingSave = false;
     const run = async (choice?: Parameters<typeof syncWorkspace>[2]) => {
       if (running || controller.signal.aborted) return;
       running = true;
@@ -130,18 +132,36 @@ function SyncPanel({ user }: { user: User }) {
           : 'Offline. Changes are saved on this device.');
       } finally {
         running = false;
-        if (!controller.signal.aborted) setBusy(false);
+        if (!controller.signal.aborted) {
+          setBusy(false);
+          if (pendingSave) {
+            pendingSave = false;
+            void run();
+          }
+        }
       }
     };
     request.current = choice => void run(choice);
     const refresh = () => void run();
-    refresh();
-    const timer = window.setInterval(refresh, 10000);
+    const refreshVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    const syncAfterSave: EventListener = event => {
+      if ((event as MessageEvent).data !== user.uid) return;
+      if (running) pendingSave = true;
+      else refresh();
+    };
+    refreshVisible();
+    const timer = window.setInterval(refreshVisible, 2000);
+    document.addEventListener('visibilitychange', refreshVisible);
+    localChanges.addEventListener('saved', syncAfterSave);
     window.addEventListener('online', refresh);
     window.addEventListener('focus', refresh);
     return () => {
       controller.abort();
       window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshVisible);
+      localChanges.removeEventListener('saved', syncAfterSave);
       window.removeEventListener('online', refresh);
       window.removeEventListener('focus', refresh);
     };

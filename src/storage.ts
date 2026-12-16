@@ -54,6 +54,7 @@ export async function update(change: (previous: Workspace) => Workspace, uid?: s
     transaction.oncomplete = () => {
       localChanges.dispatchEvent(new MessageEvent('message', { data: uid ?? null }));
       changes.postMessage(uid ?? null);
+      if (uid && !base) localChanges.dispatchEvent(new MessageEvent('saved', { data: uid }));
       resolve(result);
     };
   });
