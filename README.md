@@ -1,6 +1,6 @@
 # NextHarbor
 
-A browser-local workspace built around David Allen’s Getting Things Done method.
+A local-first workspace built around David Allen’s Getting Things Done method.
 
 - **Capture** thoughts and commitments in an inbox.
 - **Clarify** each item into a concrete next action, a project outcome, a delegated commitment, a date-specific commitment, a deferred idea, reference, or trash. Record a two-minute action as done from the same dialog.
@@ -8,7 +8,7 @@ A browser-local workspace built around David Allen’s Getting Things Done metho
 - **Reflect** with a weekly review checklist that remembers your progress.
 - **Engage** by filtering your Next Actions by current context, available time, and energy.
 
-The app stores a versioned workspace in IndexedDB. Changes are transactional. There are no accounts, servers, external assets, or synchronization between devices in this version. Export and import JSON under **Data & backups**. Imports replace the workspace after confirmation. Moving to another domain, port, or browser gives you a separate workspace. Offline use on a hosted origin starts after a successful first load and service-worker activation.
+The app stores a versioned workspace in IndexedDB. Changes are transactional. Guest use works locally. Sign in on the production app to sync a separate account workspace across devices. Export and import JSON under **Data & backups**. Imports replace the workspace after confirmation. Moving to another domain, port, or browser gives you a separate workspace. Offline use on a hosted origin starts after a successful first load and service-worker activation.
 
 ## Everyday workflow
 
@@ -20,14 +20,12 @@ The next usability checkpoint is a mobile trial of those flows. Compare taps and
 
 ## Next on the roadmap
 
-Optional accounts and cross-device workspace sync come before the Focus experiment. Follow [Arcade’s cloud save pattern](https://github.com/davidlwatsonjr/arcade/blob/e948599723d3adf9bea1bdfd35a0e84f806b82b0/README.md#optional-cloud-saves) for guest use, Google sign-in, and automatic sync. Add Firebase email magic links as a second sign-in method. Ship both methods with sync so users can resume the same GTD workspace on another device.
+Google sign-in and cross-device sync are live and tested by the owner. Email-link sign-in is available under **Settings → Account**, with live verification pending. Saves start syncing immediately. Visible devices check for incoming changes every two seconds. See the [pilot checklist and sync contract](server/README.md).
 
-1. **Set up independent infrastructure and validate sign-in.** Confirm cost and quotas, then validate Google sign-in, email magic links, account linking, and the callback in mobile Chrome and the installed PWA.
-2. **Sync the complete GTD workspace.** Preserve IndexedDB and JSON backups. Use the dedicated API and Firestore for optional guest import, offline retries, and conflict recovery.
-3. **Pilot cross-device handoff.** Test phone-to-desktop continuity, project links, review progress, offline edits, deletions, and account isolation before enabling sign-in and sync more broadly.
-4. **Evaluate the Focus experiment.** Build a small pin and filter only if the mobile usability trial shows Next Actions still feels crowded.
+1. **Finish the cross-device pilot.** Verify email links and provider linking, guest import, offline recovery, conflict handling, and account isolation. Review Cloud Run and Firestore usage before expanding access.
+2. **Evaluate the Focus experiment.** Build a small pin and filter only if the mobile usability trial shows Next Actions still feels crowded.
 
-**API code will live in `server/` in this repository.** Client and API contract changes can be tested together. Use a dedicated GitHub Actions workflow for the API build, tests, and Cloud Run deployment. The frontend continues to deploy to GitHub Pages.
+**API code lives in `server/`.** Client and API contract changes can be tested together. Use a dedicated GitHub Actions workflow for the API build, tests, and Cloud Run deployment. The frontend continues to deploy to GitHub Pages.
 
 **Backend independence is required.** NextHarbor owns its Firebase/Google Cloud project and user pool, API, database and backups, IAM and service accounts, secrets, registry, and deployment workflows and credentials. It must build, deploy, run, and recover independently of Arcade. Verify that Arcade tokens and cross-project service identities have no access. A common billing account is acceptable for invoicing. Track usage under the NextHarbor project and defer portfolio SSO unless a cost comparison shows substantial immediate savings or a later product case supports it.
 
@@ -75,11 +73,10 @@ The relative build paths support both `davidlwatsonjr.github.io/nextharbor/` and
 ## Code layout
 
 - `src/gtd.ts` owns the workspace model, rules, and backup format.
-- `src/storage.ts` owns IndexedDB persistence. It provides the boundary for a future account-backed store.
+- `src/storage.ts` owns IndexedDB persistence for guest and account workspaces.
 - `src/App.tsx` and `src/Editor.tsx` render the lists, review, and clarification flow.
+- `src/Account.tsx` and `src/cloud.ts` handle sign-in and browser sync.
 - `server/` contains the initial workspace API.
 - `scripts/` generates and verifies the production precache.
 
 This is an independent implementation. The initial scope covers the core workflow. Horizons of Focus, the Natural Planning Model, and calendar integration are outside the initial scope.
-
-The initial workspace API is in [server/](server/README.md), with the local test, cloud setup, and two-device pilot checklist. Authentication and sync are pending in the PWA.

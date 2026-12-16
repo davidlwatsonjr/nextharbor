@@ -20,6 +20,8 @@ Run `npm ci --prefix server` and `npm test --prefix server` from the repo root w
 
 ## Pilot checklist
 
+The owner tested Google sign-in and routine cross-device sync in production, and reported a noticeable improvement after the two-second polling update. The latest [Pages deployment](https://github.com/davidlwatsonjr/nextharbor/actions/runs/49711500201) passed. Email-link sign-in and the detailed scenarios below still need live verification. Visible polling makes up to 30 checks per minute per open visible client, plus save and reconnect checks. Review actual Cloud Run and Firestore usage before widening the pilot.
+
 - [ ] On a phone, confirm guest use and offline capture. Sign in and explicitly copy a guest workspace into a new account.
 - [ ] On a clean desktop profile, open the same workspace. Verify project links, completed and trashed items, and Weekly Review.
 - [ ] Open a magic link on a different device and confirm the original email. Verify linked Google and email sign-in open the same workspace. Try expired links and installed Android PWA callbacks.
