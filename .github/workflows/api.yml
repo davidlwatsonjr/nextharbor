@@ -23,7 +23,7 @@ jobs:
       - run: docker build -f server/Dockerfile -t nextharbor-api:check .
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.NEXTHARBOR_API_DEPLOY == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: test
     runs-on: ubuntu-latest
     concurrency: nextharbor-api
@@ -34,24 +34,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: google-github-actions/auth@v3
         with:
-          workload_identity_provider: ${{ vars.NEXTHARBOR_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.NEXTHARBOR_DEPLOY_SERVICE_ACCOUNT }}
+          project_id: davidlwatsonjr-nextharbor
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
       - uses: google-github-actions/setup-gcloud@v3
       - name: Build and deploy API
         env:
-          PROJECT: ${{ vars.NEXTHARBOR_PROJECT_ID }}
-          REGION: ${{ vars.NEXTHARBOR_REGION }}
-          REGISTRY: ${{ vars.NEXTHARBOR_ARTIFACT_REPOSITORY }}
-          RUNTIME: ${{ vars.NEXTHARBOR_RUNTIME_SERVICE_ACCOUNT }}
+          RUNTIME: ${{ vars.GCP_RUNTIME_SERVICE_ACCOUNT }}
         run: |
           set -euo pipefail
-          : "${PROJECT:?}" "${REGION:?}" "${REGISTRY:?}" "${RUNTIME:?}"
-          host="$REGION-docker.pkg.dev"
-          image="$host/$PROJECT/$REGISTRY/nextharbor-api:$GITHUB_SHA"
-          gcloud auth configure-docker "$host" --quiet
-          docker build -f server/Dockerfile -t "$image" .
-          docker push "$image"
-          gcloud run deploy nextharbor-api --project "$PROJECT" --region "$REGION" \
-            --image "$image" --service-account "$RUNTIME" --min-instances 0 \
-            --set-env-vars "FIREBASE_PROJECT_ID=$PROJECT,WEB_ORIGIN=https://nextharbor.davidlwatsonjr.com" \
+          : "${RUNTIME:?Set GCP_RUNTIME_SERVICE_ACCOUNT}"
+          source_dir="$(mktemp -d)"
+          mkdir -p "$source_dir/server" "$source_dir/src"
+          cp server/Dockerfile "$source_dir/Dockerfile"
+          cp server/{package.json,package-lock.json,api.mjs,index.mjs,revision.mjs} "$source_dir/server/"
+          cp src/gtd.ts "$source_dir/src/"
+          gcloud run deploy nextharbor-api --project davidlwatsonjr-nextharbor --region us-east1 \
+            --source "$source_dir" --service-account "$RUNTIME" --min-instances 0 \
+            --set-env-vars "FIREBASE_PROJECT_ID=davidlwatsonjr-nextharbor,WEB_ORIGIN=https://nextharbor.davidlwatsonjr.com" \
             --allow-unauthenticated --quiet
+          url="$(gcloud run services describe nextharbor-api --project davidlwatsonjr-nextharbor \
+            --region us-east1 --format='value(status.url)')"
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$url/v1/workspace")"
+          echo "$url/v1/workspace returned HTTP $status without credentials"
+          test "$status" = 401

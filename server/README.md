@@ -8,10 +8,10 @@ Run `npm ci --prefix server` and `npm test --prefix server` from the repo root w
 
 ## Cloud setup
 
-- Confirm a dedicated NextHarbor Firebase/Google Cloud project, billing, region, Firestore Native database and Artifact Registry Docker repository. Keep all identities and resources separate from Arcade.
+- Confirm a dedicated NextHarbor Firebase/Google Cloud project, billing and Firestore Native database. Keep all identities and resources separate from Arcade.
 - Register a Firebase web app, authorize the NextHarbor domain, enable Google and plan passwordless email-link enablement and quota. The browser integration will use this web app configuration.
-- Configure GitHub Workload Identity Federation restricted to this repository and main. Give the deploy identity registry write and Cloud Run deployment access plus permission to act as the dedicated runtime service account. Give the runtime identity Firestore data access and Firebase user lookup for revoked-token checks. Keep browser access to Firestore denied.
-- Set GitHub Actions variables `NEXTHARBOR_PROJECT_ID`, `NEXTHARBOR_REGION`, `NEXTHARBOR_ARTIFACT_REPOSITORY`, `NEXTHARBOR_WORKLOAD_IDENTITY_PROVIDER`, `NEXTHARBOR_DEPLOY_SERVICE_ACCOUNT` and `NEXTHARBOR_RUNTIME_SERVICE_ACCOUNT`. Set `NEXTHARBOR_API_DEPLOY=true` when ready to run the NextHarbor API workflow manually. Its HTTP ingress accepts browser requests. Each data operation independently verifies the Firebase ID token.
+- Configure GitHub Workload Identity Federation restricted to this repository and main. Configure Cloud Run source-deploy permissions, the Cloud Build identity, and permission for the deploy identity to act as the dedicated runtime service account. Give the runtime identity Firestore data access and Firebase user lookup for revoked-token checks. Keep browser access to Firestore denied.
+- Set repository variables `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_DEPLOY_SERVICE_ACCOUNT`, and `GCP_RUNTIME_SERVICE_ACCOUNT`. Run the NextHarbor API workflow from `main` to deploy into `davidlwatsonjr-nextharbor` in `us-east1`. The workflow checks that an unauthenticated workspace request returns HTTP 401.
 - Consider a Firestore single-field index exemption for `nextharborWorkspaces.workspaceJson`. The API retrieves documents by identity and never queries that field.
 
 ## Sync contract
