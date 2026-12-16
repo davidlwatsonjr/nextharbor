@@ -44,6 +44,7 @@ button:disabled { cursor: default; opacity: .55; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
   outline: 2px solid var(--focus); outline-offset: 3px;
 }
+:where(#main-heading, dialog):focus { outline: none; }
 h1, h2, h3, p { margin: 0; }
 button { -webkit-tap-highlight-color: transparent; }
 button svg { flex: none; }

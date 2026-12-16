@@ -61,6 +61,7 @@ test('keyboard navigation and reflow at 320 CSS pixels', async ({ page }) => {
   await page.keyboard.press('Enter');
   const inbox = page.getByRole('heading', { name: 'Inbox', level: 1 });
   await expect(inbox).toBeFocused();
+  await expect(inbox).toHaveCSS('outline-style', 'none');
 
   const open = page.getByRole('button', { name: 'Open navigation' });
   await open.focus();
