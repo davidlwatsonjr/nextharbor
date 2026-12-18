@@ -31,6 +31,16 @@ Google sign-in and cross-device sync are live and tested by the owner. Email-lin
 
 The [usability roadmap and project handoff](https://docs.google.com/document/d/1BbgreiahzPCQ_PKPNTUuvnlKO9f4bwd7zHZDYy-SskA) has the implementation order, open decisions, and release criteria.
 
+## Integration ideas
+
+Google Tasks and Google Calendar are in ideation and still under discussion.
+
+- **Google Tasks.** Consider a read-only, on-demand import from a chosen list into Inbox. Deduplicate by list and task IDs so items can be clarified in NextHarbor without repeat imports. The Tasks API exposes dates but omits scheduled times.
+- **Google Calendar.** Consider a read-only agenda in Weekly Review or a free/busy view for planning. A later opt-in action could schedule a Next Action on a dedicated calendar. Event attendance and task completion would remain independent.
+- **Access.** Each integration would need separate Google OAuth consent with limited scopes. Background sync would also need server-side token storage and a disconnect flow. Two-way sync is a separate design decision.
+
+The header shows icons and labels above 810 CSS pixels. At 810 and below, navigation, Settings, and Sign In or Profile use labeled icon buttons for assistive technology. Capture keeps its visible label.
+
 ## Install NextHarbor
 
 Open [NextHarbor](https://nextharbor.davidlwatsonjr.com/) while online.

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Anchor, Archive, CalendarDays, Check, ChevronRight, CircleCheck, Clock3, Download, Ellipsis,
-  Folder, Inbox, Layers3, ListChecks, Menu, Plus, RotateCcw, Settings, Settings2, Sparkles, Trash2, Upload, X, Zap,
+  Folder, Inbox, Layers3, ListChecks, LogIn, Menu, Plus, RotateCcw, Settings, Settings2, Sparkles, Trash2, Upload, UserRoundCheck, X, Zap,
 } from 'lucide-react';
 import { Editor } from './Editor';
 import {
@@ -59,6 +59,7 @@ export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactN
   const mobileNavigation = useRef<HTMLDialogElement>(null);
   const accountDialog = useRef<HTMLDialogElement>(null);
   const accountTitle = uid ? 'Profile' : 'Sign In';
+  const AccountIcon = uid ? UserRoundCheck : LogIn;
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const editorTrigger = useRef<HTMLElement | null>(null);
   const captureDialog = useRef<HTMLDialogElement>(null);
@@ -291,15 +292,15 @@ export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactN
       </dialog>
       <main>
         <header className="topbar">
-          <button className="icon-button menu-button" aria-label="Open navigation" ref={menuButton} aria-controls="mobile-navigation" aria-expanded={menu} onClick={() => { mobileNavigation.current?.showModal(); setMenu(true); }}><Menu size={24}/></button>
+          <button className="secondary menu-button" aria-label="Open navigation" ref={menuButton} aria-controls="mobile-navigation" aria-expanded={menu} onClick={() => { mobileNavigation.current?.showModal(); setMenu(true); }}><Menu size={24}/></button>
           <div className="breadcrumb"><span>Workspace</span><ChevronRight size={13}/><strong>{labels[view]}</strong></div>
           <span className="local"><i/> Stored on this device</span>
-          <button className="icon-button settings-button" type="button" aria-label="Settings"
+          <button className="secondary header-action settings-button" type="button" aria-label="Settings" title="Settings"
             aria-haspopup="dialog" aria-controls="workspace-settings"
-            onClick={() => settingsDialog.current?.showModal()}><Settings size={21}/></button>
-          {accountPanel && <button className="secondary account-button" type="button"
+            onClick={() => settingsDialog.current?.showModal()}><Settings size={20} aria-hidden="true"/><span className="header-action-label">Settings</span></button>
+          {accountPanel && <button className="secondary header-action" type="button" aria-label={accountTitle} title={accountTitle}
             aria-haspopup="dialog" aria-controls="workspace-account"
-            onClick={() => accountDialog.current?.showModal()}>{accountTitle}</button>}
+            onClick={() => accountDialog.current?.showModal()}><AccountIcon size={20} aria-hidden="true"/><span className="header-action-label">{accountTitle}</span></button>}
           <button className="primary capture-button" disabled={!ready} onClick={openCapture}><Plus size={18}/> Capture</button>
         </header>
 

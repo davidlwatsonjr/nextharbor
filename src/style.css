@@ -223,7 +223,9 @@ html:has(.settings-dialog[open]) { overflow: hidden; }
   .mobile-navigation[open] { display: block; margin: 0; padding: 0; max-height: 100dvh; border-radius: 0 14px 14px 0; }
   .mobile-navigation-content { padding: 12px 16px 20px; }
   .mobile-navigation-content > .icon-button { display: grid; margin: 0 0 8px auto; }
-  .menu-button { display: grid; margin-left: -9px; }
+  .menu-button { display: inline-flex; }
+  .topbar :is(.menu-button, .header-action) { flex: 0 0 44px; height: 44px; padding: 0; }
+  .header-action-label { display: none; }
   .topbar { gap: 10px; }
 }
 @media (max-width: 570px) {
@@ -294,4 +296,4 @@ html:has(.capture-dialog[open]) { overflow: hidden; }
   white-space: normal;
 }
 
-.account-button { white-space: nowrap; }
+.header-action { white-space: nowrap; }
