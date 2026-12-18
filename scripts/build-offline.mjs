@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 
 const output = 'dist';
+const release = JSON.parse(await readFile(join(output, 'version.json'), 'utf8'));
 const assets = (await readdir(output, { recursive: true, withFileTypes: true }))
   .filter(entry => entry.isFile() && !['sw.js', 'CNAME'].includes(entry.name))
   .map(entry => './' + join(entry.parentPath, entry.name).slice(output.length + 1).split(sep).join('/'))
@@ -13,7 +14,8 @@ for (const path of assets) {
   hash.update(await readFile(join(output, path)));
 }
 const cacheVersion = hash.digest('hex').slice(0, 16);
-const worker = `const prefix = 'nextharbor:' + self.registration.scope + ':';
+const worker = `const APP_RELEASE = ${JSON.stringify(release)};
+const prefix = 'nextharbor:' + self.registration.scope + ':';
 const cacheName = prefix + '${cacheVersion}';
 const assets = ${JSON.stringify(assets)};
 
@@ -35,12 +37,17 @@ self.addEventListener('activate', event => {
   })());
 });
 
+self.addEventListener('message', event => {
+  if (event.data?.type === 'APP_RELEASE') event.ports[0]?.postMessage(APP_RELEASE);
+});
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   const path = './' + url.pathname.slice(scope.pathname.length);
+  if (path === './version.json') return;
   if (event.request.mode === 'navigate' && (path === './' || path === './index.html')) {
     event.respondWith((async () => {
       // Ask the server for current HTML online. The precached build remains available offline.

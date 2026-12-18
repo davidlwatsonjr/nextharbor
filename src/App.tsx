@@ -1,3 +1,4 @@
+import { ReleaseVersion, UpdateNotice } from './Release';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Anchor, Archive, CalendarDays, Check, ChevronRight, CircleCheck, Clock3, Download, Ellipsis,
@@ -467,11 +468,12 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
             {status === 'Backup imported.' && <p>{status}</p>}
           </section>}
           <footer className="page-footer">
-            <span>Built around the Getting Things Done workflow.</span>
+            <span>NextHarbor · <ReleaseVersion /></span>
             <a href="https://davidlwatsonjr.com/" rel="noopener noreferrer">David Watson</a>
           </footer>
         </div>
       </main>
+      <UpdateNotice />
       <dialog className="settings-dialog" id="workspace-settings" ref={settingsDialog}
         aria-labelledby="workspace-settings-title">
         <header className="settings-dialog-header">

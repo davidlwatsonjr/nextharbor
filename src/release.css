@@ -1,0 +1,10 @@
+.release-version{white-space:nowrap;font-variant-numeric:tabular-nums}
+.release-notice{position:fixed;z-index:40;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:13px 15px;display:grid;gap:10px;border:1px solid #9fadd4;border-radius:14px;background:#20283f;color:#f1f5ff;box-shadow:0 8px 32px #0005;text-align:start;line-height:1.4}
+.release-notice strong{display:block;font-size:1rem;color:#fff}
+.release-notice span{display:block;font-size:.78rem;color:#d3def9}
+.release-notice p{margin:4px 0 0;font-size:.85rem;color:#e1e8fa}
+.release-actions{display:flex;gap:8px;flex-wrap:wrap}
+.release-actions button{min-height:44px;flex:1;padding:8px 12px;border:1px solid #9fadd4;border-radius:9px;background:transparent;color:#fff;font-weight:700;font-size:.9rem;cursor:pointer}
+.release-actions button.release-primary{background:#b9ceff;color:#122447;border-color:#b9ceff}
+.release-actions button:focus-visible{outline:3px solid #f9e293;outline-offset:2px}
+.release-actions button:disabled{opacity:.7;cursor:wait}

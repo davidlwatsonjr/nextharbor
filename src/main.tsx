@@ -11,7 +11,7 @@ if (location.hostname === 'nextharbor.davidlwatsonjr.com') {
 
 if (import.meta.env.PROD && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(new URL('./sw.js', document.baseURI)).catch(error =>
+    navigator.serviceWorker.register(new URL('./sw.js', document.baseURI), { updateViaCache: 'none' }).catch(error =>
       console.warn('Offline setup failed', error));
   });
 }
