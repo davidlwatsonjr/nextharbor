@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   Anchor, Archive, CalendarDays, Check, ChevronRight, CircleCheck, Clock3, Download, Ellipsis,
-  Folder, Inbox, Layers3, ListChecks, LogIn, Menu, Plus, RotateCcw, Settings, Settings2, Sparkles, Trash2, Upload, UserRoundCheck, X, Zap,
+  Folder, Inbox, Layers3, ListChecks, Menu, Plus, RotateCcw, Settings, Settings2, Sparkles, Trash2, Upload, UserRound, X, Zap,
 } from 'lucide-react';
 import { Editor } from './Editor';
 import {
@@ -38,7 +38,7 @@ const localDate = (date: string) => new Date(date + 'T00:00:00').toLocaleDateStr
   weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
 });
 
-export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactNode }) {
+export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPanel?: ReactNode; photoUrl?: string | null }) {
   const [workspace, setWorkspace] = useState(blank);
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<View>('inbox');
@@ -59,7 +59,7 @@ export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactN
   const mobileNavigation = useRef<HTMLDialogElement>(null);
   const accountDialog = useRef<HTMLDialogElement>(null);
   const accountTitle = uid ? 'Profile' : 'Sign In';
-  const AccountIcon = uid ? UserRoundCheck : LogIn;
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string>();
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const editorTrigger = useRef<HTMLElement | null>(null);
   const captureDialog = useRef<HTMLDialogElement>(null);
@@ -300,7 +300,16 @@ export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactN
             onClick={() => settingsDialog.current?.showModal()}><Settings size={20} aria-hidden="true"/><span className="header-action-label">Settings</span></button>
           {accountPanel && <button className="secondary header-action" type="button" aria-label={accountTitle} title={accountTitle}
             aria-haspopup="dialog" aria-controls="workspace-account"
-            onClick={() => accountDialog.current?.showModal()}><AccountIcon size={20} aria-hidden="true"/><span className="header-action-label">{accountTitle}</span></button>}
+            onClick={() => accountDialog.current?.showModal()}>{uid && photoUrl && photoUrl !== failedPhotoUrl
+              ? <img className="profile-photo" src={photoUrl} alt="" width={22} height={22}
+                  referrerPolicy="no-referrer" onError={() => setFailedPhotoUrl(photoUrl)}/>
+              : uid ? <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="10" cy="7" r="5" fill="currentColor"/>
+                  <path d="M2 22v-2a8 8 0 0 1 13-6.2l-2.5 2.5 4 4-.8.7H2Z" fill="currentColor"/>
+                  <path d="m16 18 2 2 4-4" fill="none" stroke="currentColor" strokeWidth="2"
+                    strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              : <UserRound size={20} aria-hidden="true"/>}<span className="header-action-label">{accountTitle}</span></button>}
           <button className="primary capture-button" disabled={!ready} onClick={openCapture}><Plus size={18}/> Capture</button>
         </header>
 

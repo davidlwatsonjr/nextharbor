@@ -297,3 +297,5 @@ html:has(.capture-dialog[open]) { overflow: hidden; }
 }
 
 .header-action { white-space: nowrap; }
+
+.profile-photo { border-radius: 50%; object-fit: cover; flex: none; }

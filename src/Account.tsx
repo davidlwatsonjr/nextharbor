@@ -82,7 +82,8 @@ export function AccountApp() {
     <a href={location.pathname}>Return to NextHarbor</a>
   </main>;
 
-  return <App key={user?.uid ?? 'guest'} uid={user?.uid} accountPanel={<section className="account-panel">
+  const photoUrl = user?.providerData.find(provider => provider.providerId === 'google.com')?.photoURL || user?.photoURL;
+  return <App key={user?.uid ?? 'guest'} uid={user?.uid} photoUrl={photoUrl} accountPanel={<section className="account-panel">
     {user === undefined ? <p>Checking sign-in…</p> : user ? <>
       <p>{user.email}</p>
       <SyncPanel key={user.uid} user={user} />
