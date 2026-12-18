@@ -60,6 +60,12 @@ export function AccountApp() {
     });
   }}>
     <label>Email address<input type="email" autoComplete="email" required value={email}
+      onKeyDown={event => {
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!busy) event.currentTarget.form?.requestSubmit();
+      }}
       onChange={event => setEmail(event.target.value)} /></label>
     <button type="submit" disabled={busy}>{linking ? 'Link email sign-in' : emailLink ? 'Finish signing in' : 'Email me a sign-in link'}</button>
   </form>;
