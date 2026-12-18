@@ -57,6 +57,8 @@ export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactN
   const heading = useRef<HTMLHeadingElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const mobileNavigation = useRef<HTMLDialogElement>(null);
+  const accountDialog = useRef<HTMLDialogElement>(null);
+  const accountTitle = uid ? 'Profile' : 'Sign In';
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const editorTrigger = useRef<HTMLElement | null>(null);
   const captureDialog = useRef<HTMLDialogElement>(null);
@@ -295,6 +297,9 @@ export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactN
           <button className="icon-button settings-button" type="button" aria-label="Settings"
             aria-haspopup="dialog" aria-controls="workspace-settings"
             onClick={() => settingsDialog.current?.showModal()}><Settings size={21}/></button>
+          {accountPanel && <button className="secondary account-button" type="button"
+            aria-haspopup="dialog" aria-controls="workspace-account"
+            onClick={() => accountDialog.current?.showModal()}>{accountTitle}</button>}
           <button className="primary capture-button" disabled={!ready} onClick={openCapture}><Plus size={18}/> Capture</button>
         </header>
 
@@ -483,8 +488,16 @@ export function App({ uid, accountPanel }: { uid?: string; accountPanel?: ReactN
             <option value="dark">Dark</option>
           </select>
         </label>
-        {accountPanel}
       </dialog>
+      {accountPanel && <dialog className="settings-dialog" id="workspace-account" ref={accountDialog}
+        aria-labelledby="workspace-account-title">
+        <header className="settings-dialog-header">
+          <h2 id="workspace-account-title">{accountTitle}</h2>
+          <button className="icon-button" type="button" aria-label={uid ? 'Close profile' : 'Close sign in'}
+            onClick={() => accountDialog.current?.close()}><X size={21}/></button>
+        </header>
+        {accountPanel}
+      </dialog>}
       {view !== 'inbox' && <dialog className="capture-dialog" ref={captureDialog} aria-labelledby="capture-title"
         onClose={() => { setCaptureOpen(false); setError(''); }}>
         <header className="editor-head">

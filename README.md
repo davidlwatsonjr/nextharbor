@@ -20,7 +20,7 @@ The next usability checkpoint is a mobile trial of those flows. Compare taps and
 
 ## Next on the roadmap
 
-Google sign-in and cross-device sync are live and tested by the owner. Email-link sign-in is available under **Settings → Account**, with live verification pending. Saves start syncing immediately. Visible devices check for incoming changes every two seconds. See the [pilot checklist and sync contract](server/README.md).
+Google sign-in and cross-device sync are live and tested by the owner. Email-link sign-in is available under **Sign In**, with live verification pending. Saves start syncing immediately. Visible devices check for incoming changes every two seconds. See the [pilot checklist and sync contract](server/README.md).
 
 1. **Finish the cross-device pilot.** Verify email links and provider linking, guest import, offline recovery, conflict handling, and account isolation. Review Cloud Run and Firestore usage before expanding access.
 2. **Evaluate the Focus experiment.** Build a small pin and filter only if the mobile usability trial shows Next Actions still feels crowded.

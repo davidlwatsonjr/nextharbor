@@ -77,7 +77,6 @@ export function AccountApp() {
   </main>;
 
   return <App key={user?.uid ?? 'guest'} uid={user?.uid} accountPanel={<section className="account-panel">
-    <h3>Account</h3>
     {user === undefined ? <p>Checking sign-in…</p> : user ? <>
       <p>{user.email}</p>
       <SyncPanel key={user.uid} user={user} />

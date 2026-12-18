@@ -1,6 +1,6 @@
 # NextHarbor workspace API
 
-The server implements an authenticated workspace endpoint. The production PWA exposes Google and email-link sign-in under Settings on the NextHarbor custom domain. Guest workspaces stay local. Account workspaces have a separate device cache and sync after local saves, check for changes every two seconds while visible, and check when the app regains focus or reconnects. When both copies changed, choose which workspace to keep. Export the device copy under Data & backups before replacing it if you want to retain it.
+The server implements an authenticated workspace endpoint. The production PWA exposes Google and email-link sign-in from the header on the NextHarbor custom domain. Guest workspaces stay local. Account workspaces have a separate device cache and sync after local saves, check for changes every two seconds while visible, and check when the app regains focus or reconnects. When both copies changed, choose which workspace to keep. Export the device copy under Data & backups before replacing it if you want to retain it.
 
 ## Local verification
 
