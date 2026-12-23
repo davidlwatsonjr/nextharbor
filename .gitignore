@@ -3,3 +3,7 @@ dist/
 .openai/
 playwright-report/
 test-results/
+
+visual-report/
+visual-base/
+visual-diff/

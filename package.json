@@ -14,7 +14,8 @@
     "verify:offline": "node scripts/verify-offline.mjs",
     "test:a11y": "playwright test tests/accessibility.spec.ts",
     "test:pwa": "playwright test tests/pwa.spec.ts",
-    "test:release": "node scripts/test-release.mjs"
+    "test:release": "node scripts/test-release.mjs",
+    "test:visual": "node scripts/visual-evidence.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

@@ -33,6 +33,21 @@ jobs:
         run: npm run test:a11y
       - name: Verify PWA installability and offline launch
         run: npm run test:pwa
+      - name: Run visual regression checks
+        run: npm run test:visual
+      - name: Compare candidate against base
+        env:
+          VISUAL_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash scripts/visual-baseline.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-evidence
+          path: |
+            visual-report/
+            visual-base/
+            visual-diff/
+          if-no-files-found: warn
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3

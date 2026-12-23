@@ -94,3 +94,7 @@ This is an independent implementation. The initial scope covers the core workflo
 ## Release identity and updates
 
 The footer shows the semantic app version from package.json and the running build identifier (short Git commit SHA in CI). The published `version.json` identifies the latest build; compare it with the footer to check for a stale tab. Foreground tabs check for updates every minute and on focus/reconnect. A nonmodal notice offers Update now or Later; updates never reload automatically. Existing offline data is retained. Run `npm run test:release` against a fresh production build to verify the real service-worker update flow. See [AGENTS.md](AGENTS.md) for release policy.
+
+### Visual regression evidence
+
+After the normal build, run `npm run test:visual` (Chromium installed). Signed-out synthetic settings, clarification and action-filter screens cover 320/768/1280 CSS pixels in light and dark. Native select sizing, keyboard selection, focus restoration and reflow are checked; native OS picker rendering remains physical-device acceptance. CI compares matched screenshots against the PR base or previous main revision and uploads `visual-evidence` (candidate, base and advisory highlighted pixel differences). The build identity footer is masked; no production data or network calls are used. Existing axe, PWA and release gates remain mandatory.
