@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+import { expect } from '@playwright/test';
 import { visualAudit, controlBox } from './visual-runner.mjs';
 
 await visualAudit(async ({ page, origin, capture }) => {
@@ -8,15 +8,15 @@ await visualAudit(async ({ page, origin, capture }) => {
   const appearance = page.getByRole('combobox', { name: 'Appearance' });
   // The native control has a 40px project target; its OS arrow is not DOM geometry.
   await controlBox(appearance, 40);
-  assert.equal(await appearance.inputValue(), 'system');
+  await expect(appearance).toHaveValue('system');
   await appearance.focus();
   await appearance.press('End');
-  assert.equal(await appearance.inputValue(), 'dark');
+  await expect(appearance).toHaveValue('dark');
   await appearance.press('Home');
-  assert.equal(await appearance.inputValue(), 'system');
+  await expect(appearance).toHaveValue('system');
   await capture('settings', [page.locator('.page-footer')]);
   await page.keyboard.press('Escape');
-  assert.ok(await settings.evaluate(el => el === document.activeElement));
+  await expect(settings).toBeFocused();
   const captureBox = page.getByRole('textbox', { name: 'Quick capture' });
   await captureBox.fill('Prepare the agenda');
   await captureBox.press('Enter');
@@ -25,7 +25,7 @@ await visualAudit(async ({ page, origin, capture }) => {
   await editor.getByRole('radio', { name: /Next Actions/ }).check();
   await capture('clarify', [page.locator('.page-footer')]);
   await page.keyboard.press('Escape');
-  assert.ok(await page.getByRole('button', { name: 'Clarify Prepare the agenda' }).evaluate(el => el === document.activeElement));
+  await expect(page.getByRole('button', { name: 'Clarify Prepare the agenda' })).toBeFocused();
   const navigation = page.getByRole('button', { name: 'Open navigation' });
   if (await navigation.isVisible()) await navigation.click();
   await page.getByRole('navigation', { name: 'Workspace' }).getByRole('button', { name: /Next Actions/ }).click();
@@ -34,6 +34,6 @@ await visualAudit(async ({ page, origin, capture }) => {
   }
   await page.getByRole('combobox', { name: 'Energy' }).focus();
   await page.getByRole('combobox', { name: 'Energy' }).press('End');
-  assert.equal(await page.getByRole('combobox', { name: 'Energy' }).inputValue(), 'High');
+  await expect(page.getByRole('combobox', { name: 'Energy' })).toHaveValue('High');
   await capture('filters', [page.locator('.page-footer')]);
 });
