@@ -154,8 +154,8 @@ input::placeholder { color: var(--muted); }
 .overview button strong { margin-left: auto; color: var(--accent-ink); }
 .overview button:hover span { color: var(--accent-ink); text-decoration: underline; }
 .page-footer {
-  margin-top: 29px; display: flex; flex-wrap: wrap; align-items: center;
-  gap: 0 14px; color: var(--muted); font-size: .8rem;
+  width: min(100%, 1280px); margin: 0 auto; padding: 5px clamp(20px, 4vw, 48px) 24px;
+  color: var(--muted); font-size: .8rem;
 }
 .privacy-link { color: var(--accent-ink); text-underline-offset: .16em; display: inline-flex; align-items: center; min-height: 44px; }
 .page-footer a {
@@ -214,7 +214,7 @@ html:has(.settings-dialog[open]) { overflow: hidden; }
 @media (max-width: 1000px) {
   .layout { grid-template-columns: 199px minmax(0, 1fr); }
   .board { grid-template-columns: minmax(0, 1fr) 220px; gap: 12px; }
-  .content { padding-inline: 24px; }
+  .content, .page-footer { padding-inline: 24px; }
   .local { display: none; }
 }
 @media (max-width: 810px) {
@@ -233,6 +233,7 @@ html:has(.settings-dialog[open]) { overflow: hidden; }
   .board { display: block; }
   .side-cards { margin-top: 16px; }
   .content { padding: 29px 15px 20px; }
+  .page-footer { padding: 9px 15px 20px; }
   .breadcrumb { display: none; }
   .settings-button { margin-left: auto; }
   .topbar { padding-inline: 15px; }
@@ -300,3 +301,28 @@ html:has(.capture-dialog[open]) { overflow: hidden; }
 .header-action { white-space: nowrap; }
 
 .profile-photo { border-radius: 50%; object-fit: cover; flex: none; }
+
+/* Portfolio app footer: product identity and legal link, then the author signature. */
+.portfolio-footer {
+  display: grid; grid-template-columns: minmax(0, max-content) minmax(0, max-content) minmax(0, 1fr);
+  align-items: center; gap: 2px 12px; min-width: 0;
+  font-size: .75rem; font-weight: 400; letter-spacing: normal; line-height: 1.4;
+  color: var(--muted); text-align: start;
+}
+.portfolio-footer .footer-identity { min-width: 0; overflow-wrap: anywhere; }
+.portfolio-footer .release-version { white-space: normal; }
+.portfolio-footer a {
+  display: inline-flex; align-items: center; min-height: 28px; min-width: 24px;
+  color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px;
+  justify-self: start; overflow-wrap: anywhere;
+}
+.portfolio-footer a:last-child { justify-self: end; }
+.portfolio-footer a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .portfolio-footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); text-align: center; }
+  .portfolio-footer .footer-identity { grid-column: 1 / -1; }
+  .portfolio-footer a { justify-self: end; }
+  .portfolio-footer a:last-child { justify-self: start; }
+}
+
+.workspace-column { min-width: 0; }
