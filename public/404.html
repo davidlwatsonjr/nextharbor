@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#fcfdff">
+  <title>Page not found — NextHarbor</title>
+  <link rel="icon" href="/icon.svg">
+  
+    <script>
+    (() => {
+      try {
+        const theme = localStorage.getItem('nextharbor.theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch { /* Use system appearance when storage is unavailable. */ }
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const syncThemeColor = () => {
+        const theme = document.documentElement.dataset.theme ?? (systemTheme.matches ? 'dark' : 'light');
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#162136' : '#fcfdff';
+      };
+      syncThemeColor();
+      systemTheme.addEventListener('change', syncThemeColor);
+    })();
+  </script>
+  <style>
+    :root{color-scheme:light dark;--canvas:light-dark(#f7f8fc,#111927);--surface:light-dark(#fff,#1b283e);--ink:light-dark(#18253b,#eef2fa);--muted:light-dark(#4d5d75,#b8c5da);--accent:light-dark(#0033a0,#b0c8f3);--action:var(--accent);--action-ink:light-dark(#fff,#192d4a);--border:light-dark(#bdcadd,#4a5e7a);--topbar:light-dark(#fcfdff,#162136);--heading:Georgia,serif;font-family:'DM Sans','Segoe UI',system-ui,sans-serif;background:var(--canvas);color:var(--ink);font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+    header{background:var(--topbar);border-bottom:1px solid var(--border);padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+    .brand{display:flex;align-items:center;gap:10px;color:var(--accent);text-decoration:none;font-size:1.45rem;font-weight:800;min-height:64px;width:fit-content;margin:0 auto 0 max(0px,calc((100% - 1080px)/2))}
+    .brand img{border-radius:10px}
+    main{flex:1;display:grid;place-items:center;padding:24px 16px max(24px,env(safe-area-inset-bottom))}
+    .panel{width:min(100%,560px);text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:clamp(24px,6vw,48px)}
+    .status{color:var(--accent);font:800 clamp(3.75rem,13vw,6rem)/1 var(--heading);margin:0 0 16px;letter-spacing:-.045em}
+    h1{font:700 clamp(1.7rem,5vw,2.5rem)/1.15 var(--heading);margin:0 0 12px;letter-spacing:-.025em}
+    p{color:var(--muted);line-height:1.6;margin:0 0 24px}
+    .action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 20px;border-radius:10px;background:var(--action);color:var(--action-ink);font-weight:750;text-decoration:none}
+    .action:hover{text-decoration:underline;text-underline-offset:3px}
+    a:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+    :root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}.brand{letter-spacing:-.055em}h1{font-weight:500}
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/" aria-label="NextHarbor home"><img src="/icon.svg" alt="" width="40" height="40">NextHarbor</a></header>
+  <main>
+    <section class="panel" aria-labelledby="heading">
+      <p class="status">404</p>
+      <h1 id="heading">Page not found</h1>
+      <p>A little off course. This page doesn't exist. Return to your workspace to get back on track.</p>
+      <a class="action" href="/">Back to workspace</a>
+    </section>
+  </main>
+</body>
+</html>

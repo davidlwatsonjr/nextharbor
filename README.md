@@ -82,6 +82,8 @@ git push -u origin main
 
 In **Settings → Pages**, select **GitHub Actions** as the source and run **Deploy NextHarbor** manually if the initial push preceded the Pages setup. The workflow tests, builds, checks the offline assets, and deploys `dist/` on pushes to `main` or manual runs from `main`. Pull requests run the build and tests.
 
+Unknown paths use the branded static `public/404.html` with an HTTP 404 status, a home link and no search indexing. Release tests exercise nested missing URLs without JavaScript and check keyboard access and accessibility.
+
 The relative build paths support both `davidlwatsonjr.github.io/nextharbor/` and a custom domain. To use the proposed `nextharbor.davidlwatsonjr.com`, add a DNS CNAME pointing to `davidlwatsonjr.github.io`, configure the custom domain in Pages settings, then enable HTTPS. The checked-in CNAME documents the intended domain. GitHub Actions publishing still requires configuring it in Pages settings.
 
 ## Code layout

@@ -28,7 +28,10 @@ const server = createServer(async (req, res) => {
     }
     res.writeHead(200, {'Content-Type':mime[extname(path)] ?? 'application/octet-stream','Cache-Control':'no-store'});
     res.end(data);
-  } catch { res.writeHead(404); res.end(); }
+  } catch {
+    res.writeHead(404, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
+    res.end(await readFile(resolve(root, '404.html')));
+  }
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const browser = await chromium.launch({headless:true, ...(process.env.RELEASE_CHROMIUM_PATH ? {executablePath:process.env.RELEASE_CHROMIUM_PATH,args:['--no-sandbox','--no-proxy-server']} : {})});
@@ -36,6 +39,26 @@ try {
   const context = await browser.newContext({viewport:{width:390,height:844}});
   const page = await context.newPage();
   const origin = 'http://127.0.0.1:' + server.address().port;
+  const errorContext = await browser.newContext({javaScriptEnabled:false});
+  const errorPage = await errorContext.newPage();
+  for (const viewport of [{width:320,height:640},{width:768,height:1024},{width:1366,height:768}]) {
+    await errorPage.setViewportSize(viewport);
+    const response = await errorPage.goto(origin+'/missing/nested/page/');
+    assert.equal(response.status(), 404);
+    await errorPage.getByRole('heading', {name:'Page not found'}).waitFor();
+    assert.equal(await errorPage.getByRole('link', {name:'Back to workspace'}).getAttribute('href'), '/');
+    assert.equal(await errorPage.locator('meta[name="robots"]').getAttribute('content'), 'noindex');
+  }
+  await errorPage.keyboard.press('Tab');
+  await errorPage.keyboard.press('Tab');
+  assert.equal(await errorPage.getByRole('link', {name:'Back to workspace'}).evaluate(link => link === document.activeElement), true);
+  await Promise.all([errorPage.waitForURL(origin+'/'), errorPage.keyboard.press('Enter')]);
+  assert.equal(new URL(errorPage.url()).pathname, '/');
+  await errorContext.close();
+  // Audit the same fallback with scripting enabled (axe requires it).
+  await page.goto(origin+'/missing/nested/page/');
+  const errorAudit = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  assert.deepEqual(errorAudit.violations.map(v => v.id), [], '404 page accessibility');
   const footer = () => page.locator('[data-build]');
   const notice = page.getByRole('complementary', {name:'App update'});
   const waitBuild = id => page.waitForFunction(id => document.querySelector('[data-build]')?.getAttribute('data-build') === id, id);
@@ -43,6 +66,11 @@ try {
   await page.goto(origin);
   await waitBuild(initial.build);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout:30000});
+  const controlledError = await context.newPage();
+  const missingResponse = await controlledError.goto(origin+'/missing/nested/page/');
+  assert.equal(missingResponse.status(), 404, 'Active service worker preserves the 404 status');
+  await controlledError.getByRole('heading', {name:'Page not found'}).waitFor();
+  await controlledError.close();
   await page.evaluate(() => localStorage.setItem('release-test-sentinel', 'preserved'));
   assert.equal(await notice.count(), 0);
   const firstChecks = checks;
