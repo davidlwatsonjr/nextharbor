@@ -29,6 +29,8 @@ Google sign-in and cross-device sync are live and tested by the owner. Email-lin
 1. **Finish the cross-device pilot.** Verify email links and provider linking, guest import, offline recovery, conflict handling, and account isolation. Review Cloud Run and Firestore usage before expanding access.
 2. **Evaluate the Focus experiment.** Build a small pin and filter only if the mobile usability trial shows Next Actions still feels crowded.
 
+**Add self-service account deletion.** Provide an authenticated, explicitly confirmed Delete account action in the Account panel, with optional backup export. Remove the NextHarbor account and cloud workspace, clear its local cache and queued writes, and prevent stale sessions from restoring deleted data. Preserve guest and other account workspaces. Verify the deletion flow and update the privacy policy and help at release; until then, the email request process remains available.
+
 **API code lives in `server/`.** Client and API contract changes can be tested together. Use a dedicated GitHub Actions workflow for the API build, tests, and Cloud Run deployment. The frontend continues to deploy to GitHub Pages.
 
 **Backend independence is required.** NextHarbor owns its Firebase/Google Cloud project and user pool, API, database and backups, IAM and service accounts, secrets, registry, and deployment workflows and credentials. It must build, deploy, run, and recover independently of Arcade. Verify that Arcade tokens and cross-project service identities have no access. A common billing account is acceptable for invoicing. Track usage under the NextHarbor project and defer portfolio SSO unless a cost comparison shows substantial immediate savings or a later product case supports it.
