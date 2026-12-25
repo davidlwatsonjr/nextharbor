@@ -95,3 +95,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 }
+
+test('privacy policy follows the same system and saved appearance as NextHarbor', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/privacy/');
+  const themeColor = page.locator('meta[name="theme-color"]');
+  await expect(themeColor).toHaveAttribute('content', '#fcfdff');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(themeColor).toHaveAttribute('content', '#162136');
+  await page.evaluate(() => localStorage.setItem('nextharbor.theme', 'light'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(themeColor).toHaveAttribute('content', '#fcfdff');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(themeColor).toHaveAttribute('content', '#fcfdff');
+});

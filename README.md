@@ -12,7 +12,7 @@ The app stores a versioned workspace in IndexedDB. Changes are transactional. Gu
 
 ## Privacy
 
-Read the public [Privacy Policy](https://nextharbor.davidlwatsonjr.com/privacy/) from the app footer or account panel. It describes local and cloud storage, sign-in, sync, export, retention, and request-based account deletion. Google Tasks and Calendar are not connected. Update the policy and applicable Google OAuth configuration when data practices change.
+Read the public [Privacy Policy](https://nextharbor.davidlwatsonjr.com/privacy/) from the app footer or account panel. Its serif heading, blue palette, app icon and saved/system appearance match the workspace. It describes local and cloud storage, sign-in, sync, export, retention, and request-based account deletion. Google Tasks and Calendar are not connected. Update the policy and applicable Google OAuth configuration when data practices change.
 
 ## Everyday workflow
 
