@@ -291,7 +291,8 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
           {navigation}
         </div>
       </dialog>
-      <main>
+      <div className="workspace-column">
+        <main>
         <header className="topbar">
           <button className="secondary menu-button" aria-label="Open navigation" ref={menuButton} aria-controls="mobile-navigation" aria-expanded={menu} onClick={() => { mobileNavigation.current?.showModal(); setMenu(true); }}><Menu size={24}/></button>
           <div className="breadcrumb"><span>Workspace</span><ChevronRight size={13}/><strong>{labels[view]}</strong></div>
@@ -467,13 +468,14 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
               }}>Replace workspace</button></div>}
             {status === 'Backup imported.' && <p>{status}</p>}
           </section>}
-          <footer className="page-footer">
-            <span>NextHarbor · <ReleaseVersion /></span>
-            <a href="./privacy/">Privacy Policy</a>
-            <a href="https://davidlwatsonjr.com/" rel="noopener noreferrer">David Watson</a>
-          </footer>
         </div>
-      </main>
+        </main>
+        <footer className="page-footer portfolio-footer">
+          <span className="footer-identity">NextHarbor · <ReleaseVersion /></span>
+          <a href="./privacy/">Privacy Policy</a>
+          <a href="https://davidlwatsonjr.com/" rel="noopener noreferrer">David Watson</a>
+        </footer>
+      </div>
       <UpdateNotice />
       <dialog className="settings-dialog" id="workspace-settings" ref={settingsDialog}
         aria-labelledby="workspace-settings-title">

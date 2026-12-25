@@ -65,6 +65,31 @@ try {
   const check = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await page.goto(origin);
   await waitBuild(initial.build);
+  // Portfolio footer: DOM order, policy, signature, touch targets and responsive positions.
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({width, height: 844});
+    const shellFooter = page.getByRole('contentinfo');
+    const identity = shellFooter.locator('.footer-identity');
+    const policy = shellFooter.getByRole('link', {name:'Privacy Policy', exact:true});
+    const signature = shellFooter.getByRole('link', {name:'David Watson', exact:true});
+    await identity.waitFor({state:'visible'});
+    assert.equal(await identity.locator('[data-build]').count(), 1);
+    assert.deepEqual(await shellFooter.getByRole('link').allTextContents(), ['Privacy Policy','David Watson']);
+    assert.equal(await policy.getAttribute('href'), './privacy/');
+    assert.equal(await signature.getAttribute('href'), 'https://davidlwatsonjr.com/');
+    const [box, p, s] = await Promise.all([identity.boundingBox(), policy.boundingBox(), signature.boundingBox()]);
+    assert.ok(box && p && s && p.height >= 28 && s.height >= 28);
+    assert.ok(p.x + p.width <= s.x + 1 && Math.abs(p.y-s.y) <= 2);
+    assert.ok(width === 320 ? box.y + box.height <= p.y + 1 : Math.abs(box.y + box.height/2 - p.y - p.height/2) <= 2);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    const footerAudit = await new AxeBuilder({page}).include('.portfolio-footer').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
+    assert.deepEqual(footerAudit.violations.map(v => v.id), [], 'footer accessibility');
+    await policy.focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await signature.evaluate(el => el === document.activeElement));
+  }
+  await page.setViewportSize({width:390,height:844});
+
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, {timeout:30000});
   const controlledError = await context.newPage();
   const missingResponse = await controlledError.goto(origin+'/missing/nested/page/');
