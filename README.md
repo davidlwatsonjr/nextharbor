@@ -10,6 +10,10 @@ A local-first workspace built around David Allen’s Getting Things Done method.
 
 The app stores a versioned workspace in IndexedDB. Changes are transactional. Guest use works locally. Sign in on the production app to sync a separate account workspace across devices. Export and import JSON under **Data & backups**. Imports replace the workspace after confirmation. Moving to another domain, port, or browser gives you a separate workspace. Offline use on a hosted origin starts after a successful first load and service-worker activation.
 
+## Privacy
+
+Read the public [Privacy Policy](https://nextharbor.davidlwatsonjr.com/privacy/) from the app footer or account panel. It describes local and cloud storage, sign-in, sync, export, retention, and request-based account deletion. Google Tasks and Calendar are not connected. Update the policy and applicable Google OAuth configuration when data practices change.
+
 ## Everyday workflow
 
 - Use **Capture** on any view to add to Inbox. From another list, the composer keeps that list and its filters in place and stays open for another entry.

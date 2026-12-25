@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="How NextHarbor handles workspace and account data, and how to request deletion.">
+  <title>Privacy Policy — NextHarbor</title>
+  <link rel="canonical" href="https://nextharbor.davidlwatsonjr.com/privacy/">
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#fcfdff">
+  <script>
+    (() => {
+      try {
+        const theme = localStorage.getItem('nextharbor.theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch { /* Use system appearance when storage is unavailable. */ }
+      const dark = document.documentElement.dataset.theme === 'dark' ||
+        (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#162136' : '#fcfdff';
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: light-dark(#f7f8fc, #111927);
+      --surface: light-dark(#fff, #1b283e);
+      --topbar: light-dark(#fcfdff, #162136);
+      --ink: light-dark(#18253b, #eef2fa);
+      --muted: light-dark(#4d5d75, #b8c5da);
+      --border: light-dark(#bdcadd, #4a5e7a);
+      --link: light-dark(#0033a0, #b0c8f3);
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font: 16px/1.65 "DM Sans", "Segoe UI", system-ui, sans-serif; }
+    header { background: var(--topbar); border-bottom: 1px solid var(--border); }
+    header a { display: flex; align-items: center; gap: 10px; max-width: 960px; margin: auto; min-height: 64px; padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); font-size: 18px; font-weight: 750; text-decoration: none; }
+    header img { width: 38px; height: 38px; border-radius: 9px; }
+    main { max-width: 760px; margin: auto; padding: 24px max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    main > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 650; }
+    h1 { font-size: clamp(28px, 5vw, 36px); letter-spacing: -.04em; line-height: 1.15; margin: 8px 0 4px; }
+    .updated { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+    article { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: clamp(18px, 4vw, 32px); }
+    h2 { font-size: 18px; line-height: 1.35; margin: 24px 0 8px; }
+    h2:first-child { margin-top: 0; }
+    p { margin: 0 0 12px; overflow-wrap: anywhere; }
+    p:last-child { margin-bottom: 0; }
+    a { color: var(--link); overflow-wrap: anywhere; text-underline-offset: 3px; }
+    a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+<header><a href="../"><img src="../icon.svg" alt="">NextHarbor</a></header>
+<main>
+  <a href="../">‹ Home</a>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: December 24, 2026</p>
+  <article>
+    <h2>Workspace data</h2>
+    <p>NextHarbor is operated by David Watson. You can use NextHarbor without creating an account. Your workspace is saved in your browser's IndexedDB, so you can capture and organize items offline. Guest workspace content is not uploaded to our sync service unless you choose to copy it to a signed-in account.</p>
+    <p>Your workspace includes item titles and notes, projects, contexts, time and energy estimates, delegated contacts, dates, completed and trashed items, and weekly review progress and most recent completion date.</p>
+    <h2>Optional sign-in and cloud sync</h2>
+    <p>Sign in with Google or an email link to sync a separate account workspace across devices. Firebase Authentication processes your email address, account identifier, sign-in method, and Google profile name and photo when available. We use this information to authenticate you, identify your workspace, and display your profile.</p>
+    <p>When signed in, your account workspace and its revision number are transmitted to our authenticated Google Cloud Run API and stored in Firestore under your account identifier. We use them to synchronize your changes and resolve conflicts. A local copy and the last synchronized version are also stored in your browser.</p>
+    <p>Google sign-in does not grant NextHarbor access to your Google Calendar, Google Tasks, Gmail, or Drive. The Calendar list in NextHarbor is part of your workspace, not a connection to Google Calendar.</p>
+    <h2>How we use and share information</h2>
+    <p>We use account and workspace data to provide sign-in, storage, synchronization, and support. We do not sell your information or use it for advertising. Firebase and Google Cloud provide authentication and cloud storage and processing; GitHub Pages serves the application. Hosting and cloud providers may retain technical request information such as IP addresses and diagnostic logs according to their services' settings. Information may also be disclosed when legally required or necessary to protect the service.</p>
+    <p>Information received from Google sign-in is used to provide the account features you request. See the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a> and <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+    <h2>Browser storage and security</h2>
+    <p>NextHarbor stores your appearance preference, cached app files, and sign-in state on your device. Your email address may be kept in browser storage while an email-link sign-in or linking request is pending. The app uses HTTPS and verifies authentication before allowing access to a cloud workspace. Guest and account workspaces are stored separately on the device.</p>
+    <h2>Retention, export and deletion</h2>
+    <p>Workspace content is retained until removed or replaced. Moving an item to Trash does not permanently delete it. You can export your current workspace as JSON in Data &amp; backups, or replace it with an imported backup. You control any backup files you download.</p>
+    <p>Signing out stops account sync but does not delete the cloud workspace, account, or locally cached data. To remove data stored on a device, clear NextHarbor's site data in that browser after exporting anything you wish to keep. This does not delete cloud data or downloaded backups. You can revoke Google sign-in access from your Google account.</p>
+    <p>To request access, correction, or deletion of your account and associated cloud workspace, contact us at the address below. We may need to verify account ownership before processing the request. Infrastructure logs and backups, where applicable, may persist according to retention settings or legal obligations. NextHarbor does not currently offer in-app account deletion.</p>
+    <h2>Contact and changes</h2>
+    <p>For privacy questions or data requests, email <a href="mailto:support@davidlwatsonjr.com">support@davidlwatsonjr.com</a>. We will update this policy and its date if our data practices change.</p>
+  </article>
+</main>
+</body>
+</html>

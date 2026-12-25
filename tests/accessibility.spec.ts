@@ -84,3 +84,14 @@ test('keyboard navigation and reflow at 320 CSS pixels', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await audit(page);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`privacy policy meets automated accessibility checks in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/privacy/');
+    await expect(page.getByRole('heading', { name: 'Privacy Policy', level: 1 })).toBeVisible();
+    await audit(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
+}

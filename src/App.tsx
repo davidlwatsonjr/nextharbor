@@ -469,6 +469,7 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
           </section>}
           <footer className="page-footer">
             <span>NextHarbor · <ReleaseVersion /></span>
+            <a href="./privacy/">Privacy Policy</a>
             <a href="https://davidlwatsonjr.com/" rel="noopener noreferrer">David Watson</a>
           </footer>
         </div>

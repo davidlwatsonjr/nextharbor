@@ -46,7 +46,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   const scope = new URL(self.registration.scope);
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
-  const path = './' + url.pathname.slice(scope.pathname.length);
+  const requestedPath = './' + url.pathname.slice(scope.pathname.length);
+  const path = requestedPath === './privacy/' ? './privacy/index.html' : requestedPath;
   if (path === './version.json') return;
   if (event.request.mode === 'navigate' && (path === './' || path === './index.html')) {
     event.respondWith((async () => {

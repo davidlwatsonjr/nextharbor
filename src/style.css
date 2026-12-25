@@ -157,6 +157,7 @@ input::placeholder { color: var(--muted); }
   margin-top: 29px; display: flex; flex-wrap: wrap; align-items: center;
   gap: 0 14px; color: var(--muted); font-size: .8rem;
 }
+.privacy-link { color: var(--accent-ink); text-underline-offset: .16em; display: inline-flex; align-items: center; min-height: 44px; }
 .page-footer a {
   display: inline-flex; align-items: center; min-height: 28px;
   color: var(--accent-ink); text-underline-offset: .16em;

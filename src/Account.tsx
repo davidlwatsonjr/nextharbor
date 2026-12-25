@@ -110,6 +110,7 @@ export function AccountApp() {
       {emailForm}
     </>}
     {message && <p role="status">{message}</p>}
+    <a className="privacy-link" href="./privacy/">Privacy Policy</a>
   </section>} />;
 }
 

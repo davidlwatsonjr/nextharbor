@@ -180,3 +180,22 @@ test('a conflicting Inbox edit preserves the draft and does not advance the queu
   await expect(editor.getByRole('alert')).toContainText('This item changed elsewhere');
   await expect(title).toHaveValue('Keep my draft');
 });
+
+test('privacy policy is publicly available from the footer and works offline', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await context.setOffline(true);
+  try {
+    await page.getByRole('link', { name: 'Privacy Policy', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Privacy Policy', level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'support@davidlwatsonjr.com' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.getByRole('link', { name: '‹ Home' }).click();
+    await expect(page.getByRole('heading', { name: 'Inbox', level: 1 })).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
+  await page.goto('/privacy/');
+  await expect(page.getByRole('heading', { name: 'Privacy Policy', level: 1 })).toBeVisible();
+});
