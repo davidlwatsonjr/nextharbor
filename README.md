@@ -57,7 +57,7 @@ NextHarbor opens in a standalone window. Once the service worker has finished ca
 
 ## Run locally
 
-Node 22 or newer.
+Node.js 24 (matches CI; the API container retains Node 22).
 
 ```sh
 npm ci
