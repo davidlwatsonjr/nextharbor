@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BEFORE_SHA: ${{ github.event.before }}
         run: |
-          node --test scripts/release-contract.node.mjs
+          node --test scripts/release-contract.node.mjs scripts/release-stamp.node.mjs
           if [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
             node scripts/release.mjs check "$BEFORE_SHA"
           fi
