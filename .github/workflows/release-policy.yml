@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: node --test scripts/release-contract.node.mjs
+      - run: node --test scripts/release-contract.node.mjs scripts/release-stamp.node.mjs
       - if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

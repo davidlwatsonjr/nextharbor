@@ -33,10 +33,10 @@ export function ReleaseHistory({ release, pending=false, disabled=false }: {rele
       disabled={disabled} onClick={()=>dialog.current?.showModal()}>What's New</button>
     {createPortal(<dialog ref={dialog} className="release-history-dialog" aria-labelledby={title}
       onClose={()=>opener.current?.focus()}>
-      <header className="release-history-header">
+      <div className="release-history-header">
         <h2 id={title}>{pending?'What’s new in v'+release.version:"What's New"}</h2>
         <button type="button" onClick={()=>dialog.current?.close()} autoFocus>Close</button>
-      </header>
+      </div>
       <div className="release-history-scroll">
         {entries.length===0?<p>No release notes are available for this build.</p>:entries.map((entry,i)=>
           <section key={entry.version} className="release-history-entry">
