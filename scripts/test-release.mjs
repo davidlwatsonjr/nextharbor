@@ -26,6 +26,11 @@ const server = createServer(async (req, res) => {
       }
       data = Buffer.from(source);
     }
+    if (url.pathname.endsWith('/version.json') && url.searchParams.has('check') && build !== initial.build) {
+      const manifest = JSON.parse(data.toString());
+      manifest.history = [{version:manifest.version,date:'2026-12-26',notes:[{type:'fix',summary:'A verified update note.'}]}];
+      data = Buffer.from(JSON.stringify(manifest));
+    }
     res.writeHead(200, {'Content-Type':mime[extname(path)] ?? 'application/octet-stream','Cache-Control':'no-store'});
     res.end(data);
   } catch {
@@ -65,6 +70,15 @@ try {
   const check = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await page.goto(origin);
   await waitBuild(initial.build);
+  const historyButton = page.getByRole('contentinfo').getByRole('button',{name:"What's New"});
+  await historyButton.click();
+  const historyDialog = page.getByRole('dialog',{name:"What's New"});
+  await historyDialog.getByRole('heading',{name:'Coming Soon'}).waitFor();
+  const historyAudit = await new AxeBuilder({page}).include('.release-history-dialog[open]').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+  assert.deepEqual(historyAudit.violations.map(v=>v.id), [], 'release history accessibility');
+  await page.keyboard.press('Escape');
+  await historyDialog.waitFor({state:'hidden'});
+  assert.ok(await historyButton.evaluate(el=>el===document.activeElement),'release history restores focus');
   // Portfolio footer: DOM order, policy, signature, touch targets and responsive positions.
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({width, height: 844});
@@ -110,6 +124,13 @@ try {
   const bounds = await notice.boundingBox();
   assert.ok(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 390 && bounds.y + bounds.height <= 844, 'notice fits phone viewport');
   assert.equal(await footer().getAttribute('data-build'), initial.build, 'open app must not reload automatically');
+  await notice.getByRole('button',{name:"What's New"}).click();
+  const pendingDialog=page.getByRole('dialog',{name:/What’s new in v/});
+  await pendingDialog.waitFor();
+  await pendingDialog.getByText('A verified update note.',{exact:true}).waitFor();
+  await pendingDialog.getByRole('button',{name:'Close'}).click();
+  await pendingDialog.waitFor({state:'hidden'});
+  assert.equal(await footer().getAttribute('data-build'),initial.build,'reading notes must not refresh');
   await page.getByRole('button',{name:'Update now'}).click();
   await waitBuild(builds[1]);
   await notice.waitFor({state:'hidden'});

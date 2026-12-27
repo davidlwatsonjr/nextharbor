@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ReleaseHistory } from './ReleaseHistory';
 import './release.css';
 
 type Release = { version: string; build: string };
@@ -15,7 +16,7 @@ const valid = (v: unknown): v is Release => {
 
 export function ReleaseVersion() {
   return <span className="release-version" data-release={current.version} data-build={current.build}
-    title={'Build '+current.build}>v{current.version} · {short(current.build)}</span>;
+    title={'Build '+current.build}>v{current.version} · {short(current.build)} · <ReleaseHistory release={current} /></span>;
 }
 
 function workerRelease(worker: ServiceWorker): Promise<Release | undefined> {
@@ -102,6 +103,7 @@ export function UpdateNotice() {
     <div role="status"><strong>Update available</strong><span>v{latest.version} · {short(latest.build)}</span>
       <p>{error ? 'Could not prepare the update. Reconnect or try again.' : updating ? 'Preparing the update…' : 'Refresh when you’re ready.'}</p></div>
     <div className="release-actions">
+      <ReleaseHistory release={latest} pending disabled={updating} />
       <button type="button" className="release-primary" disabled={updating} onClick={() => void update()}>{updating ? 'Updating…' : 'Update now'}</button>
       <button type="button" disabled={updating} onClick={() => setDismissed(latest.build)}>Later</button>
     </div>

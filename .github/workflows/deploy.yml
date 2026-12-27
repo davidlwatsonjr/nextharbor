@@ -8,23 +8,43 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      release_plan: ${{ steps.release.outputs.plan }}
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: '24'
           cache: npm
+      - name: Prepare production release
+        id: release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          node --test scripts/release.test.mjs
+          if [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            node scripts/release.mjs check "$BEFORE_SHA"
+          fi
+          node scripts/release.mjs prepare v frontend
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
+        env:
+          APP_RELEASE_PLAN_FILE: ${{ steps.release.outputs.plan != '' && '.release-plan.json' || '' }}
       - run: npm run verify:offline
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
@@ -69,3 +89,26 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5.0.1
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      RELEASE_PLAN: ${{ needs.build.outputs.release_plan }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify production release identity
+        run: node scripts/release.mjs verify https://nextharbor.davidlwatsonjr.com/
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs publish
