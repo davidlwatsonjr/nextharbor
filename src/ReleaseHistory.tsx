@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react';
+import { useId, useRef, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import './release-history.css';
 
@@ -25,19 +25,30 @@ export function ReleaseHistory({ release, pending=false, disabled=false }: {rele
   const dialog=useRef<HTMLDialogElement>(null);
   const opener=useRef<HTMLButtonElement>(null);
   const title=useId();
+  const backdropPress=useRef(false);
+  function outside(event: MouseEvent<HTMLDialogElement>) {
+    const rect=event.currentTarget.getBoundingClientRect();
+    return event.target===event.currentTarget &&
+      (event.clientX<rect.left || event.clientX>rect.right || event.clientY<rect.top || event.clientY>rect.bottom);
+  }
   const history=Array.isArray(release.history)?release.history.filter(isEntry).slice(0,50):[];
   const roadmap=Array.isArray(release.roadmap)?release.roadmap.filter(isRoadmap).slice(0,25):[];
   const entries=pending?history.filter(entry=>entry.version===release.version):history;
   return <>
     <button ref={opener} type="button" className={pending?'':'release-history-link'} aria-haspopup="dialog"
-      disabled={disabled} onClick={()=>dialog.current?.showModal()}>What's New</button>
+      disabled={disabled} onClick={()=>{backdropPress.current=false; dialog.current?.showModal();}}>What's New</button>
     {createPortal(<dialog ref={dialog} className="release-history-dialog" aria-labelledby={title}
-      onClose={()=>opener.current?.focus()}>
+      onClose={()=>{backdropPress.current=false; opener.current?.focus({preventScroll:true});}}
+      onPointerDown={event=>{backdropPress.current=event.button===0 && outside(event);}}
+      onPointerCancel={()=>{backdropPress.current=false;}}
+      onClick={event=>{if(backdropPress.current && outside(event))dialog.current?.close(); backdropPress.current=false;}}>
       <div className="release-history-header">
         <h2 id={title}>{pending?'What’s new in v'+release.version:"What's New"}</h2>
-        <button type="button" onClick={()=>dialog.current?.close()} autoFocus>Close</button>
+        <button type="button" className="release-history-close" aria-label="Close release history" onClick={()=>dialog.current?.close()} autoFocus>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
       </div>
-      <div className="release-history-scroll">
+      <div className="release-history-scroll" role="region" aria-label={pending?'Release notes':'Release notes and roadmap'} tabIndex={0}>
         {entries.length===0?<p>No release notes are available for this build.</p>:entries.map((entry,i)=>
           <section key={entry.version} className="release-history-entry">
             <h3>v{entry.version}{!pending&&i===0&&entry.version===release.version?' · Current version':''}</h3>
@@ -53,6 +64,9 @@ export function ReleaseHistory({ release, pending=false, disabled=false }: {rele
             <article key={i}><h4>{item.title}</h4><p className="release-roadmap-status">{item.status==='in-development'?'In development':'Planned'}</p><p>{item.summary}</p></article>)}
           {roadmap.length>0&&<p className="release-roadmap-status">Plans may change as development progresses.</p>}
         </section>}
+      </div>
+      <div className="release-history-footer">
+        <button type="button" onClick={()=>dialog.current?.close()}>Close</button>
       </div>
     </dialog>,document.body)}
   </>;

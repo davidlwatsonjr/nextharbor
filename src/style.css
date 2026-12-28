@@ -326,3 +326,9 @@ html:has(.capture-dialog[open]) { overflow: hidden; }
 }
 
 .workspace-column { min-width: 0; }
+
+.settings-dialog-header .icon-button,.editor-head .icon-button {width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+.dialog-actions {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dialog-actions button {min-height:44px;min-width:88px}
+.confirmation-dialog p {line-height:1.5}
+html:has(dialog[open]) {overflow:hidden;overscroll-behavior:contain}

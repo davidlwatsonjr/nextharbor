@@ -36,6 +36,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await editor.getByRole('radio', { name: /Next Actions/ }).check();
     await audit(page);
     await page.keyboard.press('Escape');
+    const discard=page.getByRole('dialog',{name:'Discard unsaved changes?'});
+    await expect(discard.getByRole('button',{name:'Cancel',exact:true})).toBeFocused();
+    await audit(page);
+    await page.keyboard.press('Escape');
+    await expect(editor.getByRole('radio',{name:/Next Actions/})).toBeChecked();
+    await editor.getByRole('button',{name:'Close editor'}).click();
+    await discard.getByRole('button',{name:'Discard changes'}).click();
     await expect(page.getByRole('button', { name: 'Clarify Send the agenda' })).toBeFocused();
 
     const navigation = page.getByRole('navigation', { name: 'Workspace' });
@@ -110,4 +117,31 @@ test('privacy policy follows the same system and saved appearance as NextHarbor'
   await page.emulateMedia({ colorScheme: 'light' });
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(themeColor).toHaveAttribute('content', '#fcfdff');
+});
+
+test('settings four dismissal routes and capture retains an unsaved title',async({page})=>{
+  await page.goto('/');
+  const settingsButton=page.getByRole('button',{name:'Settings',exact:true});
+  const settings=page.getByRole('dialog',{name:'Settings',exact:true});
+  for(const method of ['icon','footer','escape','backdrop']){
+    await settingsButton.click();
+    await expect(settings).toBeVisible();
+    if(method==='icon')await settings.getByRole('button',{name:'Close settings'}).click();
+    else if(method==='footer')await settings.getByRole('button',{name:'Done',exact:true}).click();
+    else if(method==='escape')await page.keyboard.press('Escape');
+    else await page.mouse.click(2,2);
+    await expect(settings).toBeHidden();
+    await expect(settingsButton).toBeFocused();
+  }
+  await page.getByRole('button',{name:'Weekly Review',exact:true}).click();
+  const openCapture=page.getByRole('button',{name:'Capture',exact:true});
+  await openCapture.click();
+  const capture=page.getByRole('dialog',{name:'Capture to Inbox'});
+  await capture.getByRole('textbox',{name:'Quick capture'}).fill('Unsent draft');
+  await page.mouse.click(2,2);
+  await expect(capture).toBeHidden();
+  await openCapture.click();
+  await expect(capture.getByRole('textbox',{name:'Quick capture'})).toHaveValue('Unsent draft');
+  await capture.getByRole('button',{name:'Done',exact:true}).click();
+  await expect(openCapture).toBeFocused();
 });

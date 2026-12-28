@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
+import { useBackdropDismiss } from './dialog-dismiss';
+import { ConfirmDialog } from './ConfirmDialog';
 import { lists, type Destination, type Energy, type Item } from './gtd';
 
 const routes = [
@@ -23,9 +25,17 @@ export function Editor({ item, projects, remaining, error, onClose, onSave, onAr
   const [draft, setDraft] = useState(item);
   const [action, setAction] = useState('');
   const [saving, setSaving] = useState(false);
+  const [discardOpen,setDiscardOpen]=useState(false);
   const titleField = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const clarification = item.list === 'inbox' && Boolean(onArchive);
+  const dirty = JSON.stringify(draft)!==JSON.stringify(item) || action.length>0;
+  function requestClose(){
+    if(saving)return;
+    if(dirty)setDiscardOpen(true);
+    else onClose();
+  }
+  const backdrop=useBackdropDismiss(requestClose);
   const movingProject = item.list === 'projects' && Boolean(onArchive);
 
   useEffect(() => {
@@ -55,13 +65,14 @@ export function Editor({ item, projects, remaining, error, onClose, onSave, onAr
   }
 
   return (
-    <dialog ref={dialog} onCancel={event => { event.preventDefault(); if (!saving) onClose(); }} aria-labelledby="editor-title">
+    <>
+    <dialog ref={dialog} onCancel={event => { event.preventDefault(); requestClose(); }} aria-labelledby="editor-title" {...backdrop}>
       <form onSubmit={save} className="editor">
         <header className="editor-head">
           <div><p className="eyebrow">{clarification ? 'Inbox' : lists[item.list]}</p>
             <h2 id="editor-title">{clarification ? 'Clarify item' : onArchive ? 'Edit item' : 'Add item'}</h2>
           </div>
-          <button className="icon-button" type="button" aria-label="Close editor" onClick={onClose} disabled={saving}><X size={21}/></button>
+          <button className="icon-button" type="button" aria-label="Close editor" onClick={requestClose} disabled={saving}><X size={21}/></button>
         </header>
         {remaining !== undefined && <p className="helper">{remaining} {remaining === 1 ? 'item' : 'items'} left in Inbox</p>}
         {clarification && <>
@@ -107,5 +118,8 @@ export function Editor({ item, projects, remaining, error, onClose, onSave, onAr
         </footer>
       </form>
     </dialog>
+    {discardOpen&&<ConfirmDialog title="Discard unsaved changes?" message="Your edits have not been saved. The original item will be kept."
+      confirmLabel="Discard changes" onCancel={()=>setDiscardOpen(false)} onConfirm={onClose}/>}
+    </>
   );
 }
