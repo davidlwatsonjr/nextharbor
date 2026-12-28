@@ -31,15 +31,11 @@ jobs:
       - name: Prepare production release
         id: release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: davidlwatsonjr/shared-workflows/actions/release-prepare@616785e352d75f1a9d2e56cd914a9b2be0a9c378
         env:
           GH_TOKEN: ${{ github.token }}
-          BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          node --test scripts/release-contract.node.mjs scripts/release-stamp.node.mjs
-          if [[ -n "$BEFORE_SHA" && "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]]; then
-            node scripts/release.mjs check "$BEFORE_SHA"
-          fi
-          node scripts/release.mjs prepare v frontend
+        with:
+          before-sha: ${{ github.event.before }}
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
