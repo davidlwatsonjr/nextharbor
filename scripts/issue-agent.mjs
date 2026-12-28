@@ -59,12 +59,12 @@ function requireEnv(name) {
 function output(name, value) {
   appendFileSync(requireEnv('GITHUB_OUTPUT'), `${name}=${value}\n`);
 }
-async function api(path, method = 'GET', body) {
+export async function api(path, method = 'GET', body, token = requireEnv('GH_TOKEN')) {
   const response = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
-    method, headers: { Authorization: `Bearer ${requireEnv('GH_TOKEN')}`,
+    method, headers: { Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
     ...(body === undefined ? {} : { body: JSON.stringify(body), headers: {
-      Authorization: `Bearer ${requireEnv('GH_TOKEN')}`, Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' } }),
     signal: AbortSignal.timeout(30000)
   });
@@ -113,8 +113,19 @@ async function gate() {
   output('eligible', 'true');
 }
 
-function git(args) {
-  const result = spawnSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], { encoding: 'utf8', maxBuffer: 5 * 1024 * 1024 });
+export function publicationCredentials(token = process.env.ISSUE_AGENT_PR_TOKEN) {
+  if (!token) throw new Error('Missing ISSUE_AGENT_PR_TOKEN; verify the GitHub App installation and credentials');
+  return { token, gitEnv: {
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
+    GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`
+  } };
+}
+
+function git(args, extraEnv = {}) {
+  const result = spawnSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], {
+    encoding: 'utf8', maxBuffer: 5 * 1024 * 1024, env: { ...process.env, ...extraEnv }
+  });
   if (result.status !== 0) throw new Error(`git ${args[0]} failed: ${clip(result.stderr, 500)}`);
   return result.stdout;
 }
@@ -204,13 +215,17 @@ async function publish() {
             throw new Error(`Proposed changes overlap open PR #${pr.number}; resolve concurrency before retrying`);
           }
         }
-        if (git(['ls-remote', '--heads', 'origin', `refs/heads/${branch}`]).trim())
+        // Refuse to publish without an App token; never fall back to GITHUB_TOKEN.
+        const credentials = publicationCredentials();
+        // Mask the derived HTTP Basic credential as well as the action's token.
+        console.log(`::add-mask::${credentials.gitEnv.GIT_CONFIG_VALUE_0.split(' ').at(-1)}`);
+        if (git(['ls-remote', '--heads', 'origin', `refs/heads/${branch}`], credentials.gitEnv).trim())
           throw new Error('An unpublished agent branch already exists; inspect it before retrying');
         git(['-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
           'commit', '-m', `fix: respond to issue #${issue} comment ${comment}`]);
-        git(['push', 'origin', `HEAD:refs/heads/${branch}`]);
+        git(['push', 'origin', `HEAD:refs/heads/${branch}`], credentials.gitEnv);
         const pr = await api('/pulls', 'POST', { title: `fix: respond to issue #${issue}`, head: branch, base: 'main',
-          body: `Related to #${issue} ([owner comment](https://github.com/${REPO}/issues/${issue}#issuecomment-${comment})).\n\n${reply}\n\nAgent-proposed changes. Human review and applicable CI required; no merge or deployment authorization implied.\n[Run](${runUrl()}).` });
+          body: `Related to #${issue} ([owner comment](https://github.com/${REPO}/issues/${issue}#issuecomment-${comment})).\n\n${reply}\n\nAgent-proposed changes. Human review and applicable CI required; no merge or deployment authorization implied.\n[Run](${runUrl()}).` }, credentials.token);
         prUrl = pr.html_url;
       }
     }

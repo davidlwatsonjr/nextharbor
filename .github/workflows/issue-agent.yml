@@ -140,13 +140,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     permissions:
-      contents: write
+      contents: read
       issues: write
-      pull-requests: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.gate.outputs.base }}
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -158,9 +159,21 @@ jobs:
         with:
           name: issue-agent-result
           path: ${{ runner.temp }}/issue-agent-result
+      # Mint only in the trusted publisher; never give the agent this credential.
+      - name: Create repository-scoped GitHub App token
+        id: app-token
+        if: steps.result.outcome == 'success'
+        continue-on-error: true
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ vars.ISSUE_AGENT_APP_ID }}
+          private-key: ${{ secrets.ISSUE_AGENT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Validate and publish a review-only PR or comment
         env:
           GH_TOKEN: ${{ github.token }}
+          ISSUE_AGENT_PR_TOKEN: ${{ steps.app-token.outputs.token }}
           ISSUE_NUMBER: ${{ needs.gate.outputs.issue }}
           COMMENT_ID: ${{ needs.gate.outputs.comment }}
           ACK_ID: ${{ needs.gate.outputs.ack }}

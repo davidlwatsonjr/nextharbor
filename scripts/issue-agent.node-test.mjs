@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, createPrompt, allowedChange, validateStagedChanges, sanitizeReply, overlappingFiles, conflictReport, ENROLLMENT, GENERATED } from './issue-agent.mjs';
+import { evaluate, createPrompt, allowedChange, validateStagedChanges, sanitizeReply, overlappingFiles, conflictReport, publicationCredentials, api, ENROLLMENT, GENERATED } from './issue-agent.mjs';
 
 const owner = { login: 'davidlwatsonjr', id: 1317267, type: 'User' };
 const issue = { number: 59, state: 'open', user: owner, title: 'Display name', body: 'Requirements\n' + ENROLLMENT };
@@ -82,4 +82,34 @@ test('overlapping PR files preserve safety gate and report useful findings', () 
   assert.match(report, /Checked the sign-in bug/);
   assert.doesNotMatch(report, /@everyone|<!-- forged -->/);
   assert.throws(() => conflictReport(comment.id, 'bad', 2, '', 'https://github.com/example/run'));
+});
+
+test('publication requires a dedicated App token and scopes git authentication to GitHub', () => {
+  assert.throws(() => publicationCredentials(''), /Missing ISSUE_AGENT_PR_TOKEN/);
+  const credentials = publicationCredentials('test-app-token');
+  assert.equal(credentials.token, 'test-app-token');
+  assert.equal(credentials.gitEnv.GIT_CONFIG_COUNT, '1');
+  assert.equal(credentials.gitEnv.GIT_CONFIG_KEY_0, 'http.https://github.com/.extraheader');
+  assert.equal(credentials.gitEnv.GIT_CONFIG_VALUE_0,
+    'AUTHORIZATION: basic ' + Buffer.from('x-access-token:test-app-token').toString('base64'));
+});
+
+test('issue API uses the built-in token while PR creation can use the App token', async t => {
+  const original = process.env.GH_TOKEN;
+  process.env.GH_TOKEN = 'test-issue-token';
+  t.after(() => {
+    if (original === undefined) delete process.env.GH_TOKEN;
+    else process.env.GH_TOKEN = original;
+  });
+  const requests = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    requests.push({ url, method: options.method, auth: options.headers.Authorization });
+    return { ok: true, json: async () => ({}) };
+  });
+  await api('/issues/comments/8', 'PATCH', { body: 'result' });
+  await api('/pulls', 'POST', { head: 'agents/issue-59-comment-1', base: 'main' }, publicationCredentials('test-app-token').token);
+  assert.deepEqual(requests.map(({ method, auth }) => ({ method, auth })), [
+    { method: 'PATCH', auth: 'Bearer test-issue-token' },
+    { method: 'POST', auth: 'Bearer test-app-token' }
+  ]);
 });
