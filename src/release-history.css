@@ -19,7 +19,7 @@
   border-bottom:1px solid; flex:none;
 }
 .release-history-header h2 {font-size:1.25rem; margin:0; color:inherit}
-.release-history-header button {
+.release-history-header button,.release-history-footer button {
   min-height:44px; padding:8px 16px; flex:none; border:1px solid currentColor; border-radius:8px;
   color:CanvasText; background:Canvas; font:inherit; cursor:pointer;
 }
@@ -32,3 +32,19 @@
 .release-history-dialog time,.release-roadmap-status {font-size:.85rem}
 .release-history-roadmap {padding-top:16px}
 .release-history-roadmap article {padding:10px 0; border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+
+.release-history-header .release-history-close {
+  width:44px; height:44px; display:grid; place-items:center; padding:0;
+  background:transparent; border-color:transparent;
+}
+.release-history-header .release-history-close:hover {background:color-mix(in srgb,currentColor 10%,transparent)}
+.release-history-footer {
+  display:flex; justify-content:flex-end; flex:none; padding:12px 18px;
+  border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);
+}
+.release-history-footer button {
+  color:Canvas; background:CanvasText; font-weight:650;
+}
+.release-history-footer button:hover {opacity:.85}
+html:has(.release-history-dialog[open]) {overflow:hidden}
+.release-history-scroll:focus-visible {outline:2px solid currentColor; outline-offset:-3px}

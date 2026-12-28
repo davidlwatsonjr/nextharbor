@@ -25,6 +25,15 @@ await visualAudit(async ({ page, origin, capture }) => {
   await editor.getByRole('radio', { name: /Next Actions/ }).check();
   await capture('clarify', [page.locator('.page-footer')]);
   await page.keyboard.press('Escape');
+  const discard=page.getByRole('dialog',{name:'Discard unsaved changes?'});
+  const clarifyTrigger=page.getByRole('button',{name:'Clarify Prepare the agenda'});
+  if(process.env.VISUAL_BASELINE==='1'){
+    // Older baselines predate draft protection; later baselines already have it.
+    await expect.poll(async()=>await discard.isVisible() || await clarifyTrigger.evaluate(el=>el===document.activeElement)).toBe(true);
+  }
+  if(process.env.VISUAL_BASELINE!=='1'||await discard.isVisible()){
+    await discard.getByRole('button',{name:'Discard changes'}).click();
+  }
   await expect(page.getByRole('button', { name: 'Clarify Prepare the agenda' })).toBeFocused();
   const navigation = page.getByRole('button', { name: 'Open navigation' });
   if (await navigation.isVisible()) await navigation.click();

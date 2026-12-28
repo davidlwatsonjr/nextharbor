@@ -79,6 +79,24 @@ try {
   await page.keyboard.press('Escape');
   await historyDialog.waitFor({state:'hidden'});
   assert.ok(await historyButton.evaluate(el=>el===document.activeElement),'release history restores focus');
+  for (const method of ['icon','footer','backdrop']) {
+    await historyButton.click();
+    await historyDialog.waitFor({state:'visible'});
+    if (method==='icon') await historyDialog.getByRole('button',{name:'Close release history',exact:true}).click();
+    else if (method==='footer') await historyDialog.getByRole('button',{name:'Close',exact:true}).click();
+    else {
+      const bounds = await historyDialog.boundingBox();
+      assert.ok(bounds);
+      await page.mouse.move(bounds.x+bounds.width/2,bounds.y+20);
+      await page.mouse.down();
+      await page.mouse.move(2,2);
+      await page.mouse.up();
+      assert.ok(await historyDialog.isVisible(),'dragging out of the dialog must not dismiss it');
+      await page.mouse.click(2,2);
+    }
+    await historyDialog.waitFor({state:'hidden'});
+    await page.waitForFunction(el=>el===document.activeElement,await historyButton.elementHandle());
+  }
   // Portfolio footer: DOM order, policy, signature, touch targets and responsive positions.
   for (const width of [320, 768, 1280]) {
     await page.setViewportSize({width, height: 844});
@@ -128,7 +146,7 @@ try {
   const pendingDialog=page.getByRole('dialog',{name:/What’s new in v/});
   await pendingDialog.waitFor();
   await pendingDialog.getByText('A verified update note.',{exact:true}).waitFor();
-  await pendingDialog.getByRole('button',{name:'Close'}).click();
+  await pendingDialog.getByRole('button',{name:'Close',exact:true}).click();
   await pendingDialog.waitFor({state:'hidden'});
   assert.equal(await footer().getAttribute('data-build'),initial.build,'reading notes must not refresh');
   await page.getByRole('button',{name:'Update now'}).click();

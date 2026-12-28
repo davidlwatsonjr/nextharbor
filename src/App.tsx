@@ -5,6 +5,7 @@ import {
   Folder, Inbox, Layers3, ListChecks, Menu, Plus, RotateCcw, Settings, Settings2, Sparkles, Trash2, Upload, UserRound, X, Zap,
 } from 'lucide-react';
 import { Editor } from './Editor';
+import { useBackdropDismiss } from './dialog-dismiss';
 import {
   archiveItem, blank, capture, finishReview, lists, parseBackup, putItem, requireCurrentItem, restoreItem, reviewSteps, stalled,
   type Item, type List, type Workspace,
@@ -64,6 +65,10 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const editorTrigger = useRef<HTMLElement | null>(null);
   const captureDialog = useRef<HTMLDialogElement>(null);
+  const settingsBackdrop = useBackdropDismiss(()=>settingsDialog.current?.close());
+  const accountBackdrop = useBackdropDismiss(()=>accountDialog.current?.close());
+  const captureBackdrop = useBackdropDismiss(()=>captureDialog.current?.close());
+  const navigationBackdrop = useBackdropDismiss(closeMenu);
   const capturePending = useRef(false);
   const captureInput = useRef<HTMLInputElement>(null);
 
@@ -285,7 +290,7 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
       <dialog className="mobile-navigation sidebar" id="mobile-navigation" ref={mobileNavigation}
         aria-label="Workspace navigation" onClose={() => setMenu(false)}
         onCancel={event => { event.preventDefault(); closeMenu(); }}
-        onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}>
+        {...navigationBackdrop}>
         <div className="mobile-navigation-content">
           <button className="icon-button" type="button" aria-label="Close navigation" onClick={closeMenu}><X size={21}/></button>
           {navigation}
@@ -478,7 +483,7 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
       </div>
       <UpdateNotice />
       <dialog className="settings-dialog" id="workspace-settings" ref={settingsDialog}
-        aria-labelledby="workspace-settings-title">
+        aria-labelledby="workspace-settings-title" {...settingsBackdrop}>
         <header className="settings-dialog-header">
           <h2 id="workspace-settings-title">Settings</h2>
           <button className="icon-button" type="button" aria-label="Close settings"
@@ -503,18 +508,20 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
             <option value="dark">Dark</option>
           </select>
         </label>
+        <div className="dialog-actions"><button type="button" className="primary" onClick={()=>settingsDialog.current?.close()}>Done</button></div>
       </dialog>
       {accountPanel && <dialog className="settings-dialog" id="workspace-account" ref={accountDialog}
-        aria-labelledby="workspace-account-title">
+        aria-labelledby="workspace-account-title" {...accountBackdrop}>
         <header className="settings-dialog-header">
           <h2 id="workspace-account-title">{accountTitle}</h2>
           <button className="icon-button" type="button" aria-label={uid ? 'Close profile' : 'Close sign in'}
             onClick={() => accountDialog.current?.close()}><X size={21}/></button>
         </header>
         {accountPanel}
+        <div className="dialog-actions"><button type="button" className="primary" onClick={()=>accountDialog.current?.close()}>Close</button></div>
       </dialog>}
       {view !== 'inbox' && <dialog className="capture-dialog" ref={captureDialog} aria-labelledby="capture-title"
-        onClose={() => { setCaptureOpen(false); setError(''); }}>
+        onClose={() => { setCaptureOpen(false); setError(''); }} {...captureBackdrop}>
         <header className="editor-head">
           <h2 id="capture-title">Capture to Inbox</h2>
           <button type="button" className="icon-button" aria-label="Close capture"
@@ -523,6 +530,7 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
         {captureForm}
         {captureFeedback && <p role="status">{captureFeedback}</p>}
         {error && captureOpen && <p className="notice error" role="alert">{error}</p>}
+        <div className="dialog-actions"><button type="button" className="primary" onClick={()=>captureDialog.current?.close()}>Done</button></div>
       </dialog>}
       {editor && <Editor key={editor.item.id} item={editor.item}
         projects={projects.filter(item => item.list === 'projects' || item.id === editor.item.project)}
