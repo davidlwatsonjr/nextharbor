@@ -26,3 +26,7 @@
 - Follow the Portfolio App Footer Design Standard (private Google Drive Projects > Project Index). Keep app name, running version and short build, Privacy Policy, then David Watson linked to his website. Split desktop layout; centered metadata and links on separate rows at narrow widths. Preserve theme colors, link focus, privacy access before sign-in, and existing release stamping. No tagline or shared runtime dependency.
 
 - The What's New and Coming Soon views use only the build's curated release metadata, never raw issue text or browser GitHub credentials. Preserve accessibility, safe explicit updates and offline behavior. A public roadmap entry requires an owner-approved public summary and the `public-roadmap` label.
+
+## Issue comment automation
+
+- Add the standalone `<!-- codex-managed-issue -->` marker to the body of issues created with ChatGPT for the owner. When posting issue comments through the owner's connected GitHub account as an agent, include `<!-- codex-generated-comment -->` to prevent self-triggering. Follow [the issue-agent operating guide](docs/ISSUE_AGENT.md); normal PR review, explicit merge/deploy authorization and owner acceptance remain mandatory. The event-driven workflow is opt-in per repository; portfolio rollout is tracked in davidlwatsonjr/arcade#68.

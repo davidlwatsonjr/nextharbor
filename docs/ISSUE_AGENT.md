@@ -1,0 +1,25 @@
+# Issue comment agent — NextHarbor
+
+An owner comment on an enrolled issue triggers the OpenAI Codex GitHub Action immediately (not a timer). GitHub runner startup and analysis take time. Routine questions get a reply; actionable changes get a reviewable PR, never a direct merge/deploy. The bot's acknowledgement is updated with its result and run link. No ChatGPT thread memory, Drive, Projects, production credentials or account-management access is available to the API agent.
+
+## One-time activation (repository owner)
+
+1. Use a dedicated service-account API key for this repo, within the portfolio OpenAI API project, with appropriate model access. API charges are separate from a ChatGPT subscription; configure project usage alerts and rate limits. A project budget is an alert, not a guaranteed hard spending cap.
+2. In repository Settings > Secrets and variables > Actions > Secrets, create repository secret `OPENAI_API_KEY`. Never paste the key into an issue, chat, PR or file.
+3. In Settings > Actions > General > Workflow permissions, allow GitHub Actions to create pull requests. Keep default token permissions restricted; this workflow requests scoped permissions for each job. GitHub may require an owner to approve CI runs initiated by the built-in token.
+4. Set repository Actions variable `CODEX_ISSUE_AGENT_ENABLED=true`. Remove it or set it to `false` to pause execution. Disable the workflow and cancel active runs for an emergency stop.
+5. After CI and owner rollout approval, comment on an enrolled issue to test. To explicitly replay an existing comment, run **Codex issue response** on main with the issue number and comment ID. Confirm the acknowledgment, eventual reply/PR, CI approval, and owner acceptance.
+
+## Enrollment and handling
+
+- Add the standalone HTML comment `<!-- codex-managed-issue -->` to the body of an issue created with ChatGPT for the owner. It is invisible in the rendered issue. Existing issues require explicit enrollment; owner-created and ChatGPT-created issues otherwise have the same identity.
+- No mention, slash command or additional tag is needed in an owner comment. Only `davidlwatsonjr` (ID 1317267), a newly created comment on an open enrolled issue, or an explicit owner replay on main qualifies. Do not enroll arbitrary contributors' issues.
+- ChatGPT connector-authored issue comments must include `<!-- codex-generated-comment -->` to prevent accidental re-invocation under the owner's identity. The Actions bot cannot trigger itself.
+- Each eligible comment gets one bot record. Completed comments are never replayed. Failed/interrupted comments require an explicit manual dispatch or rerun of all workflow jobs (not only failed jobs). Pending comments serialize per issue. A stale base, overlapping open PR, protected file change or existing work-in-progress agent branch requires review/retry rather than overwriting work.
+- The model sees issue context and the repository. It runs with a workspace permission profile, restricted network, no persisted GitHub write credentials, and a separate OpenAI API proxy. A separate trusted publisher validates the patch and publishes a branch/PR. No generated code runs in that publisher. It does not alter workflow files, agent policy, issue status/priority or project settings.
+- Normal CI, PR review, explicit merge/deploy authorization and physical-device acceptance remain required. If private context or live verification is necessary, the agent asks for owner input instead of inventing it.
+- If a PR fails to open, inspect the named `agents/issue-…-comment-…` branch before retry. Never force-push existing agent branches. If CI requires approval, approve the run after reviewing its changed files. Delete unused branches after review.
+
+## Verification
+
+The portfolio rollout is tracked in davidlwatsonjr/arcade#68. Verify question-only and actionable responses, outsider/generated/duplicate suppression, no unauthorized merge/deploy, no secret disclosure and acceptable latency/cost. Leave the issue open until owner acceptance; do not trigger paid live runs during setup.
