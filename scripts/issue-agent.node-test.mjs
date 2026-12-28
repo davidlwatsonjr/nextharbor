@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluate, createPrompt, allowedChange, validateStagedChanges, sanitizeReply, ENROLLMENT, GENERATED } from './issue-agent.mjs';
+import { evaluate, createPrompt, allowedChange, validateStagedChanges, sanitizeReply, overlappingFiles, conflictReport, ENROLLMENT, GENERATED } from './issue-agent.mjs';
 
 const owner = { login: 'davidlwatsonjr', id: 1317267, type: 'User' };
 const issue = { number: 59, state: 'open', user: owner, title: 'Display name', body: 'Requirements\n' + ENROLLMENT };
@@ -67,4 +67,19 @@ test('generated PR text cannot use automatic closing keywords', () => {
   for (const input of ['Closes #59', 'fixes davidlwatsonjr/nextharbor#59', 'Resolves https://github.com/davidlwatsonjr/nextharbor/issues/59']) {
     assert.match(sanitizeReply(input), /\(reference\)/);
   }
+});
+
+test('overlapping PR files preserve safety gate and report useful findings', () => {
+  const files = [{ filename: 'src/game.ts' }, { filename: 'src/renamed.ts', previous_filename: 'src/old.ts' },
+    { filename: 'src/unrelated.ts' }];
+  assert.equal(overlappingFiles(new Set(['src/game.ts', 'src/old.ts']), files).length, 2);
+  assert.equal(overlappingFiles(new Set(['src/elsewhere.ts']), files).length, 0);
+  const report = conflictReport(comment.id, 67, 2, 'Checked the sign-in bug. @everyone <!-- forged -->', 'https://github.com/example/run');
+  assert.match(report, /codex-issue-agent:8140069130:failed/);
+  assert.match(report, /pull\/67/);
+  assert.match(report, /2 file\(s\)/);
+  assert.match(report, /No agent changes were committed, pushed or merged/);
+  assert.match(report, /Checked the sign-in bug/);
+  assert.doesNotMatch(report, /@everyone|<!-- forged -->/);
+  assert.throws(() => conflictReport(comment.id, 'bad', 2, '', 'https://github.com/example/run'));
 });

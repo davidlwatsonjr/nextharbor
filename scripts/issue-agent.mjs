@@ -146,6 +146,22 @@ export function sanitizeReply(text) {
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, ''), 10000).trim();
 }
 
+export function overlappingFiles(paths, files) {
+  return files.filter(file => paths.has(file.filename) || (file.previous_filename && paths.has(file.previous_filename)));
+}
+export function conflictReport(commentId, prNumber, overlapCount, agentFindings, runLink) {
+  if (![commentId, prNumber].every(positiveId) || !Number.isSafeInteger(overlapCount) || overlapCount < 1)
+    throw new Error('Invalid conflict report');
+  const prLink = `https://github.com/${REPO}/pull/${prNumber}`;
+  const findings = sanitizeReply(agentFindings).slice(0, 4000);
+  return `${marker(commentId, 'failed')}
+**Review required:** Proposed changes overlap ${overlapCount} file(s) in open [PR #${prNumber}](${prLink}). No agent changes were committed, pushed or merged.
+
+${findings ? `**Agent findings (unapplied; verify before using):**\n${findings}\n\n` : ''}Please reconcile the conflicting work in the existing PR or a human-reviewed follow-up, then explicitly retry the comment if needed.
+
+[Run details](${runLink}).`;
+}
+
 async function publish() {
   const issue = requireEnv('ISSUE_NUMBER'), comment = requireEnv('COMMENT_ID'), ack = requireEnv('ACK_ID'), base = requireEnv('BASE_SHA');
   if (![issue, comment, ack].every(positiveId) || !/^[0-9a-f]{40}$/.test(base)) throw new Error('Invalid publisher inputs');
@@ -153,7 +169,7 @@ async function publish() {
   if (statusOf(current, comment) !== 'running' || current.issue_url !== `https://api.github.com/repos/${REPO}/issues/${issue}`)
     throw new Error('Processing record no longer belongs to this run');
   const branch = branchFor(issue, comment);
-  let prUrl;
+  let prUrl, conflict = null, agentFindings = '';
   try {
     if (process.env.ARTIFACT_RESULT !== 'success' || process.env.AGENT_RESULT !== 'success') throw new Error('Agent job did not finish successfully');
     const dir = requireEnv('ARTIFACT_DIR');
@@ -163,6 +179,7 @@ async function publish() {
       throw new Error('Agent output exceeds safe size limits');
     const reply = sanitizeReply(readFileSync(response, 'utf8'));
     if (!reply) throw new Error('Agent returned no response');
+    agentFindings = reply;
     if (patchStat.size) {
       const latestIssue = await api(`/issues/${issue}`);
       if (!managed(latestIssue)) throw new Error('Issue is no longer enrolled and open');
@@ -181,8 +198,11 @@ async function publish() {
         const paths = validateStagedChanges(git(['diff', '--cached', '--raw', '--no-renames', '-z']));
         for (const pr of prs) {
           const files = await paginate(`/pulls/${pr.number}/files`);
-          if (files.some(file => paths.has(file.filename) || paths.has(file.previous_filename)))
+          const overlap = overlappingFiles(paths, files);
+          if (overlap.length) {
+            conflict = { prNumber: pr.number, count: overlap.length };
             throw new Error(`Proposed changes overlap open PR #${pr.number}; resolve concurrency before retrying`);
+          }
         }
         if (git(['ls-remote', '--heads', 'origin', `refs/heads/${branch}`]).trim())
           throw new Error('An unpublished agent branch already exists; inspect it before retrying');
@@ -198,7 +218,10 @@ async function publish() {
   } catch (error) {
     // Do not echo output from an untrusted model or shell into a public comment.
     console.error(error.message);
-    await api(`/issues/comments/${ack}`, 'PATCH', { body: `${marker(comment, 'failed')}\nI couldn't complete this request automatically. [Run details](${runUrl()}). ${prUrl ? `Existing PR: ${prUrl}.` : `Inspect branch \`${branch}\` if publication was interrupted.`} Retry manually after resolving the blocker.` });
+    const failureBody = conflict
+      ? conflictReport(comment, conflict.prNumber, conflict.count, agentFindings, runUrl())
+      : `${marker(comment, 'failed')}\nI couldn't complete this request automatically. [Run details](${runUrl()}). ${prUrl ? `Existing PR: ${prUrl}.` : `Inspect branch \`${branch}\` if publication was interrupted.`} Retry manually after resolving the blocker.`;
+    await api(`/issues/comments/${ack}`, 'PATCH', { body: failureBody });
     throw error;
   }
 }
