@@ -1,3 +1,4 @@
+import { replaceModalRoute } from './modal-history.js';
 import { useEffect, useRef, useState } from 'react';
 import { initializeApp } from 'firebase/app';
 import {
@@ -50,7 +51,7 @@ export function AccountApp() {
           await signInWithEmailLink(auth, email.trim(), location.href);
         }
         try { localStorage.removeItem(emailKey); } catch { /* Storage can be blocked. */ }
-        history.replaceState(null, '', location.pathname);
+        replaceModalRoute(null, '', location.pathname);
         setEmailLink(false);
       } else {
         await sendSignInLinkToEmail(auth, email.trim(), { url: location.origin + location.pathname, handleCodeInApp: true });

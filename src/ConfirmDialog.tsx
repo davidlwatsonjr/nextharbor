@@ -1,3 +1,4 @@
+import { showBackDialog } from './modal-history.js';
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -17,7 +18,7 @@ export function ConfirmDialog({title, message, confirmLabel, onConfirm, onCancel
   const backdrop = useBackdropDismiss(onCancel);
   useEffect(() => {
     const element = dialog.current!;
-    element.showModal();
+    showBackDialog(element);
     cancel.current?.focus({preventScroll:true});
     return () => { element.close(); };
   }, []);

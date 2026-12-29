@@ -1,3 +1,4 @@
+import { showBackDialog } from './modal-history.js';
 import { ReleaseVersion, UpdateNotice } from './Release';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
@@ -196,7 +197,7 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
       return;
     }
 
-    captureDialog.current?.showModal();
+    showBackDialog(captureDialog.current);
     setCaptureOpen(true);
     captureInput.current?.focus();
   }
@@ -299,15 +300,15 @@ export function App({ uid, accountPanel, photoUrl }: { uid?: string; accountPane
       <div className="workspace-column">
         <main>
         <header className="topbar">
-          <button className="secondary menu-button" aria-label="Open navigation" ref={menuButton} aria-controls="mobile-navigation" aria-expanded={menu} onClick={() => { mobileNavigation.current?.showModal(); setMenu(true); }}><Menu size={24}/></button>
+          <button className="secondary menu-button" aria-label="Open navigation" ref={menuButton} aria-controls="mobile-navigation" aria-expanded={menu} onClick={() => { showBackDialog(mobileNavigation.current); setMenu(true); }}><Menu size={24}/></button>
           <div className="breadcrumb"><span>Workspace</span><ChevronRight size={13}/><strong>{labels[view]}</strong></div>
           <span className="local"><i/> Stored on this device</span>
           <button className="secondary header-action settings-button" type="button" aria-label="Settings" title="Settings"
             aria-haspopup="dialog" aria-controls="workspace-settings"
-            onClick={() => settingsDialog.current?.showModal()}><Settings size={20} aria-hidden="true"/><span className="header-action-label">Settings</span></button>
+            onClick={() => showBackDialog(settingsDialog.current)}><Settings size={20} aria-hidden="true"/><span className="header-action-label">Settings</span></button>
           {accountPanel && <button className="secondary header-action" type="button" aria-label={accountTitle} title={accountTitle}
             aria-haspopup="dialog" aria-controls="workspace-account"
-            onClick={() => accountDialog.current?.showModal()}>{uid && photoUrl && photoUrl !== failedPhotoUrl
+            onClick={() => showBackDialog(accountDialog.current)}>{uid && photoUrl && photoUrl !== failedPhotoUrl
               ? <img className="profile-photo" src={photoUrl} alt="" width={22} height={22}
                   referrerPolicy="no-referrer" onError={() => setFailedPhotoUrl(photoUrl)}/>
               : uid ? <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden="true">
