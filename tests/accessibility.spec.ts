@@ -35,7 +35,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(editor.getByRole('radio').first()).toBeFocused();
     await editor.getByRole('radio', { name: /Next Actions/ }).check();
     await audit(page);
-    await page.keyboard.press('Escape');
+    const dirtyUrl=page.url();
+    await page.goBack();
+    await expect(page).toHaveURL(dirtyUrl);
     const discard=page.getByRole('dialog',{name:'Discard unsaved changes?'});
     await expect(discard.getByRole('button',{name:'Cancel',exact:true})).toBeFocused();
     await audit(page);
