@@ -39,7 +39,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const discard=page.getByRole('dialog',{name:'Discard unsaved changes?'});
     await expect(discard.getByRole('button',{name:'Cancel',exact:true})).toBeFocused();
     await audit(page);
-    await page.keyboard.press('Escape');
+    const editorUrl=page.url();
+    await page.goBack();
+    await expect(discard).toBeHidden();
+    await expect(page).toHaveURL(editorUrl);
     await expect(editor.getByRole('radio',{name:/Next Actions/})).toBeChecked();
     await editor.getByRole('button',{name:'Close editor'}).click();
     await discard.getByRole('button',{name:'Discard changes'}).click();
@@ -119,19 +122,21 @@ test('privacy policy follows the same system and saved appearance as NextHarbor'
   await expect(themeColor).toHaveAttribute('content', '#fcfdff');
 });
 
-test('settings four dismissal routes and capture retains an unsaved title',async({page})=>{
+test('settings five dismissal routes and capture retains an unsaved title',async({page})=>{
   await page.goto('/');
   const settingsButton=page.getByRole('button',{name:'Settings',exact:true});
   const settings=page.getByRole('dialog',{name:'Settings',exact:true});
-  for(const method of ['icon','footer','escape','backdrop']){
+  for(const method of ['icon','footer','escape','backdrop','back']){
     await settingsButton.click();
     await expect(settings).toBeVisible();
     if(method==='icon')await settings.getByRole('button',{name:'Close settings'}).click();
     else if(method==='footer')await settings.getByRole('button',{name:'Done',exact:true}).click();
     else if(method==='escape')await page.keyboard.press('Escape');
+    else if(method==='back'){const url=page.url();await page.goBack();await expect(page).toHaveURL(url);}
     else await page.mouse.click(2,2);
     await expect(settings).toBeHidden();
     await expect(settingsButton).toBeFocused();
+    await page.waitForFunction(()=>!history.state?.__dwatsonModalHistory);
   }
   await page.getByRole('button',{name:'Weekly Review',exact:true}).click();
   const openCapture=page.getByRole('button',{name:'Capture',exact:true});

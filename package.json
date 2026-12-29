@@ -10,7 +10,7 @@
     "dev": "npm run build && vite preview --host 0.0.0.0 --port 4173",
     "build": "tsc --noEmit && vite build && node scripts/build-offline.mjs",
     "preview": "vite preview",
-    "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test src/gtd.test.ts",
+    "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test src/gtd.test.ts && node --test tests/modal-history.node.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
     "test:a11y": "playwright test tests/accessibility.spec.ts",
     "test:pwa": "playwright test tests/pwa.spec.ts",

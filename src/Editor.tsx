@@ -1,3 +1,4 @@
+import { showBackDialog } from './modal-history.js';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { useBackdropDismiss } from './dialog-dismiss';
@@ -40,7 +41,7 @@ export function Editor({ item, projects, remaining, error, onClose, onSave, onAr
 
   useEffect(() => {
     const modal = dialog.current;
-    modal?.showModal();
+    showBackDialog(modal);
     if (clarification) modal?.querySelector<HTMLInputElement>('input[name="route"]')?.focus();
     else titleField.current?.focus();
   }, [clarification]);

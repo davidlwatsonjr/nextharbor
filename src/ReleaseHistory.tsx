@@ -1,3 +1,4 @@
+import { showBackDialog } from './modal-history.js';
 import { useId, useRef, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import './release-history.css';
@@ -36,7 +37,7 @@ export function ReleaseHistory({ release, pending=false, disabled=false }: {rele
   const entries=pending?history.filter(entry=>entry.version===release.version):history;
   return <>
     <button ref={opener} type="button" className={pending?'':'release-history-link'} aria-haspopup="dialog"
-      disabled={disabled} onClick={()=>{backdropPress.current=false; dialog.current?.showModal();}}>What's New</button>
+      disabled={disabled} onClick={()=>{backdropPress.current=false; showBackDialog(dialog.current);}}>What's New</button>
     {createPortal(<dialog ref={dialog} className="release-history-dialog" aria-labelledby={title}
       onClose={()=>{backdropPress.current=false; opener.current?.focus({preventScroll:true});}}
       onPointerDown={event=>{backdropPress.current=event.button===0 && outside(event);}}
