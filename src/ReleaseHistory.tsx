@@ -36,7 +36,7 @@ export function ReleaseHistory({ release, pending=false, disabled=false }: {rele
   const roadmap=Array.isArray(release.roadmap)?release.roadmap.filter(isRoadmap).slice(0,25):[];
   const entries=pending?history.filter(entry=>entry.version===release.version):history;
   return <>
-    <button ref={opener} type="button" className={pending?'':'release-history-link'} aria-haspopup="dialog"
+    <button ref={opener} type="button" className="release-history-link" aria-haspopup="dialog"
       disabled={disabled} onClick={()=>{backdropPress.current=false; showBackDialog(dialog.current);}}>What's New</button>
     {createPortal(<dialog ref={dialog} className="release-history-dialog" aria-labelledby={title}
       onClose={()=>{backdropPress.current=false; opener.current?.focus({preventScroll:true});}}

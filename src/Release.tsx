@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Download, TriangleAlert } from 'lucide-react';
 import { ReleaseHistory } from './ReleaseHistory';
 import './release.css';
 
@@ -99,13 +100,16 @@ export function UpdateNotice() {
   }
 
   if (!latest || dismissed === latest.build) return null;
-  return <aside className="release-notice" aria-label="App update">
-    <div role="status"><strong>Update available</strong><span>v{latest.version} · {short(latest.build)}</span>
-      <p>{error ? 'Could not prepare the update. Reconnect or try again.' : updating ? 'Preparing the update…' : 'Refresh when you’re ready.'}</p></div>
+  return <aside className={'release-notice'+(error?' has-error':'')} aria-label="App update" aria-busy={updating}>
+    <span className="release-notice-icon" aria-hidden="true">{error?<TriangleAlert size={20}/>:<Download size={20}/>}</span>
+    <div className="release-notice-copy">
+      <div role="status"><strong>Update available</strong>
+        <p>{error ? 'Could not prepare the update. Reconnect or try again.' : updating ? 'Preparing the update…' : 'Refresh when you’re ready.'}</p></div>
+      <p className="release-notice-version">v{latest.version} · <ReleaseHistory release={latest} pending disabled={updating} /></p>
+    </div>
     <div className="release-actions">
-      <ReleaseHistory release={latest} pending disabled={updating} />
-      <button type="button" className="release-primary" disabled={updating} onClick={() => void update()}>{updating ? 'Updating…' : 'Update now'}</button>
-      <button type="button" disabled={updating} onClick={() => setDismissed(latest.build)}>Later</button>
+      <button type="button" className="secondary" disabled={updating} onClick={() => setDismissed(latest.build)}>Later</button>
+      <button type="button" className="primary" disabled={updating} onClick={() => void update()}>{updating ? 'Updating…' : 'Update now'}</button>
     </div>
   </aside>;
 }
