@@ -1,0 +1,44 @@
+name: Project membership reconciliation
+on:
+  issues:
+    types: [opened, reopened]
+  schedule:
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+    inputs:
+      aggregate-project-number:
+        description: Aggregate account-owned Project number
+        type: number
+        required: true
+      dedicated-project-number:
+        description: Dedicated account-owned Project number
+        type: number
+        required: true
+      apply:
+        description: Apply changes after reviewing an audit-only run
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  membership:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    uses: davidlwatsonjr/shared-workflows/.github/workflows/project-membership.yml@0150fd17a4019e9006640381014457c409c556bf
+    with:
+      aggregate-project-number: ${{ fromJSON(github.event.inputs['aggregate-project-number']) }}
+      dedicated-project-number: ${{ fromJSON(github.event.inputs['dedicated-project-number']) }}
+      audit-only: ${{ ! inputs.apply }}
+    secrets:
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+
+  automatic:
+    # Both repository variables are required to activate automatic writes.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'issues' || github.event_name == 'schedule') && vars.PORTFOLIO_PROJECT_NUMBER != '' && vars.DEDICATED_PROJECT_NUMBER != ''
+    uses: davidlwatsonjr/shared-workflows/.github/workflows/project-membership.yml@0150fd17a4019e9006640381014457c409c556bf
+    with:
+      aggregate-project-number: ${{ fromJSON(vars.PORTFOLIO_PROJECT_NUMBER || '0') }}
+      dedicated-project-number: ${{ fromJSON(vars.DEDICATED_PROJECT_NUMBER || '-1') }}
+      audit-only: false
+    secrets:
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
