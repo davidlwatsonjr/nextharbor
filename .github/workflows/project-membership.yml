@@ -1,7 +1,7 @@
 name: Project membership reconciliation
 on:
   issues:
-    types: [opened, reopened]
+    types: [opened, reopened, closed, status_changed, field_added, field_removed]
   schedule:
     - cron: '37 5 * * *'
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
 
   automatic:
     # Both repository variables are required to activate automatic writes.
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'issues' || github.event_name == 'schedule') && vars.PORTFOLIO_PROJECT_NUMBER != '' && vars.DEDICATED_PROJECT_NUMBER != ''
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'issues' && (github.event.action == 'opened' || github.event.action == 'reopened'))) && vars.PORTFOLIO_PROJECT_NUMBER != '' && vars.DEDICATED_PROJECT_NUMBER != ''
     uses: davidlwatsonjr/shared-workflows/.github/workflows/project-membership.yml@0150fd17a4019e9006640381014457c409c556bf
     with:
       aggregate-project-number: ${{ fromJSON(vars.PORTFOLIO_PROJECT_NUMBER || '0') }}
@@ -42,3 +42,11 @@ jobs:
       audit-only: false
     secrets:
       PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+
+  priority-exceptions:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      issues: write
+    uses: davidlwatsonjr/shared-workflows/.github/workflows/priority-exceptions.yml@e4bf7643f34f07ab5b7f1ad2a4106f00809b3cf3
+    with:
+      audit-only: ${{ github.event_name == 'workflow_dispatch' && ! inputs.apply }}
