@@ -1,5 +1,5 @@
 import { showBackDialog } from './modal-history.js';
-import { useEffect, useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useBackdropDismiss } from './dialog-dismiss';
@@ -16,7 +16,8 @@ export function ConfirmDialog({title, message, confirmLabel, onConfirm, onCancel
   const heading = useId();
   const messageId = useId();
   const backdrop = useBackdropDismiss(onCancel);
-  useEffect(() => {
+  // Close before React removes the element, or the browser cannot restore focus.
+  useLayoutEffect(() => {
     const element = dialog.current!;
     showBackDialog(element);
     cancel.current?.focus({preventScroll:true});

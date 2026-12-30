@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test src/gtd.test.ts && node --test tests/modal-history.node.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
-    "test:a11y": "playwright test tests/accessibility.spec.ts",
+    "test:a11y": "playwright test tests/accessibility.spec.ts tests/account.spec.ts",
     "test:pwa": "playwright test tests/pwa.spec.ts",
     "test:release": "node scripts/test-release.mjs",
     "test:visual": "node scripts/visual-evidence.mjs"
