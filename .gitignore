@@ -8,3 +8,5 @@ visual-report/
 visual-base/
 visual-diff/
 /.release-plan.json
+
+account-fixture/

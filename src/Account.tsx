@@ -6,6 +6,7 @@ import {
   sendSignInLinkToEmail, signInWithEmailLink, signInWithPopup, signOut, type User,
 } from 'firebase/auth';
 import { App } from './App';
+import { ConfirmDialog } from './ConfirmDialog';
 import { syncWorkspace } from './cloud';
 import { localChanges } from './storage';
 
@@ -119,14 +120,22 @@ function SyncPanel({ user }: { user: User }) {
   const [result, setResult] = useState<{ conflict?: number; canImport: boolean }>({ canImport: false });
   const [status, setStatus] = useState('Connecting…');
   const [busy, setBusy] = useState(false);
+  const [replacement, setReplacement] = useState<{ mode: 'device' | 'cloud'; revision: number }>();
   const request = useRef<(choice?: Parameters<typeof syncWorkspace>[2]) => void>(() => {});
 
   useEffect(() => {
     const controller = new AbortController();
     let running = false;
     let pendingSave = false;
+    let pendingChoice: Parameters<typeof syncWorkspace>[2];
     const run = async (choice?: Parameters<typeof syncWorkspace>[2]) => {
-      if (running || controller.signal.aborted) return;
+      if (controller.signal.aborted) return;
+      if (running) {
+        // A confirmed choice must not be lost to a background check in progress.
+        // syncWorkspace still rejects it if the cloud revision has moved on.
+        if (choice) { pendingChoice = choice; setBusy(true); }
+        return;
+      }
       running = true;
       if (choice) setBusy(true);
       try {
@@ -142,7 +151,11 @@ function SyncPanel({ user }: { user: User }) {
         running = false;
         if (!controller.signal.aborted) {
           setBusy(false);
-          if (pendingSave) {
+          if (pendingChoice) {
+            const next = pendingChoice;
+            pendingChoice = undefined;
+            void run(next);
+          } else if (pendingSave) {
             pendingSave = false;
             void run();
           }
@@ -176,16 +189,27 @@ function SyncPanel({ user }: { user: User }) {
   }, [user]);
 
   const revision = result.conflict;
+  // A question asked about one conflict must never answer a later one.
+  useEffect(() => setReplacement(undefined), [revision]);
   return <>
     <p role="status">{status}</p>
     {revision !== undefined && <div className="account-form">
       <button type="button" disabled={busy} onClick={() => {
-        if (confirm('Replace the cloud workspace with this device’s copy?')) request.current({ mode: 'device', revision });
+        setReplacement({ mode: 'device', revision });
       }}>Keep this device</button>
       <button type="button" disabled={busy} onClick={() => {
-        if (confirm('Replace this device’s workspace with the cloud copy?')) request.current({ mode: 'cloud', revision });
+        setReplacement({ mode: 'cloud', revision });
       }}>Keep cloud copy</button>
     </div>}
+    {/* Close without acting if the conflict is resolved or changes while the question is open. */}
+    {replacement && replacement.revision === revision && !busy && <ConfirmDialog
+      title={replacement.mode === 'device' ? 'Replace the cloud workspace?' : 'Replace this device’s workspace?'}
+      message={replacement.mode === 'device'
+        ? 'This device’s copy will replace the cloud workspace and sync to your other devices.'
+        : 'The cloud copy will replace the workspace on this device. Changes made only here will be lost.'}
+      confirmLabel={replacement.mode === 'device' ? 'Replace cloud copy' : 'Replace this device'}
+      onCancel={() => setReplacement(undefined)}
+      onConfirm={() => { setReplacement(undefined); request.current(replacement); }} />}
     {result.canImport && <button type="button" disabled={busy}
       onClick={() => request.current({ mode: 'import', revision: 0 })}>Copy guest workspace</button>}
   </>;
