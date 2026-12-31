@@ -82,7 +82,7 @@ git remote set-url origin https://github.com/davidlwatsonjr/nextharbor.git
 git push -u origin main
 ```
 
-In **Settings → Pages**, select **GitHub Actions** as the source and run **Deploy NextHarbor** manually if the initial push preceded the Pages setup. The workflow tests, builds, checks the offline assets, and deploys `dist/` on pushes to `main` or manual runs from `main`. Pull requests run the build and tests.
+In **Settings → Pages**, select **GitHub Actions** as the source and run **Deploy NextHarbor** manually if the initial push preceded the Pages setup. The workflow tests, builds, checks the offline assets, and deploys `dist/` on pushes to `main` or manual runs from `main`. Pushes that change only docs, tests, the API or non-deploy workflows do not deploy. Pull requests run the build and tests.
 
 Unknown paths use the branded static `public/404.html` with an HTTP 404 status, a home link and no search indexing. Release tests exercise nested missing URLs without JavaScript and check keyboard access and accessibility.
 
